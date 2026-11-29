@@ -28,6 +28,7 @@ public class EnemyAttackState : EnemyState
 
     public override void Exit()
     {
+        owner.Combat.OnAttackEnd();
         owner.Agent.isStopped = false;
     }
 }

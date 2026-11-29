@@ -37,6 +37,8 @@ public class EnemyCombat : MonoBehaviour
 
     public void OnAttackCheck()
     {
+        if (!isAttacking)
+            return;
         //动画事件
         Collider[] colliders = Physics.OverlapSphere(transform.position, config.atkRange, 1 << LayerMask.NameToLayer("Player"));
         foreach (Collider collider in colliders)
@@ -46,7 +48,6 @@ public class EnemyCombat : MonoBehaviour
             collider.GetComponent<CharacterHealth>().TakeDamage(config.atk);
         }
     }
-
     public void OnAttackEnd()
     {
         isAttacking = false;

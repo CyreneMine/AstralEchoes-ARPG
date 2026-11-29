@@ -15,6 +15,14 @@ public class EnemyAI : MonoBehaviour
 
     public EnemyAttackState AttackState => attackState;
 
+    public Animator Animator => animator;
+
+    public CharacterHealth Health => health;
+
+    public EnemyDeadState DeadState => deadState;
+
+    public float CurrentDamage => currentDamage;
+    public bool isWooden;
     public Transform[] patrolPoints;
     private NavMeshAgent agent;
     private StateMachine stateMachine;
@@ -24,6 +32,7 @@ public class EnemyAI : MonoBehaviour
     private EnemyReturnState returnState;
     private EnemyWaitState waitState;
     private EnemyAttackState attackState;
+    private EnemyHitState hitState;
     [SerializeField] private float waitTime = 2f;
     private int currentIndex = 0;
     private EnemyAIConfig config;
@@ -32,6 +41,7 @@ public class EnemyAI : MonoBehaviour
     private Animator animator;
     private Vector3 chaseStartPos;
     public Vector3 ChaseStartPos => chaseStartPos;
+    private float currentDamage;
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -42,6 +52,7 @@ public class EnemyAI : MonoBehaviour
         waitState = new EnemyWaitState(this);
         returnState = new EnemyReturnState(this);
         attackState = new EnemyAttackState(this);
+        hitState = new EnemyHitState(this);
         config = Resources.Load<EnemyAIConfig>("GameData/Enemy/EnemyAIConfig");
         combat = GetComponent<EnemyCombat>();
         agent = GetComponent<NavMeshAgent>();
@@ -58,6 +69,13 @@ public class EnemyAI : MonoBehaviour
         stateMachine.ChangeState(state);
     }
 
+    public void Hurt(float damage)
+    {
+        if (health.isDead)
+            return;
+        currentDamage = damage;
+        ChangeState(hitState);
+    }
     private void OnPlayerStateChange(bool arg0)
     {
         //TODO 后续攻击状态也直接返回
@@ -74,6 +92,7 @@ public class EnemyAI : MonoBehaviour
     {
         PlayerMgr.Instance.OnPlayerStateChange += OnPlayerStateChange;
         health.OnDeath += Dead;
+        health.OnHurt += Hurt;
     }
 
     private void OnDisable()
@@ -81,6 +100,7 @@ public class EnemyAI : MonoBehaviour
         //考虑到后面接入缓存池所以使用这个生命周期
         PlayerMgr.Instance.OnPlayerStateChange -= OnPlayerStateChange;
         health.OnDeath -= Dead;
+        health.OnHurt -= Hurt;
     }
 
     private void Dead()

@@ -10,7 +10,8 @@ public class EnemyPatrolState : EnemyState
     }
     public override void Update()
     {
-        
+        if (owner.isWooden)
+            return;
         if (owner.CanLookPlayer())
         {
             owner.StartChase();

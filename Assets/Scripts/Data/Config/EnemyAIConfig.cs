@@ -7,4 +7,5 @@ public class EnemyAIConfig : ScriptableObject
     public float detectRange;
     public float loseRange;
     public float maxRange;
+    public float stiffTime;
 }

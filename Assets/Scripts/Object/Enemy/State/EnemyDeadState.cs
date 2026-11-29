@@ -5,6 +5,7 @@
     public override void Enter()
     {
         owner.Agent.isStopped = true;
+        owner.Animator.SetBool("dead", true);
         //TODO 可以进行入池 后续补全
     }
 
