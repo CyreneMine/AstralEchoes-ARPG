@@ -16,3 +16,4 @@ MonoBehaviour:
   detectRange: 5
   loseRange: 8
   maxRange: 15
+  stiffTime: 0.8

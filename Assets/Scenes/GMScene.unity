@@ -711,7 +711,15 @@ PrefabInstance:
       value: "\u5343\u4EBA\u5F8B\u8005 (1)"
       objectReference: {fileID: 0}
     - target: {fileID: 2557784319473670754, guid: 2102f15014b5fe34ea4a39eeef9ac521, type: 3}
+      propertyPath: isWooden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557784319473670754, guid: 2102f15014b5fe34ea4a39eeef9ac521, type: 3}
       propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2557784319473670754, guid: 2102f15014b5fe34ea4a39eeef9ac521, type: 3}
+      propertyPath: patrolPoints.Array.size
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1338,6 +1346,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   currentHp: 0
   isDead: 0
+  isInvincible: 0
 --- !u!114 &1486027842
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1354,8 +1363,13 @@ MonoBehaviour:
   runSpeed: 5
   acceleration: 30
   deceleration: 45
+  rotationSpeed: 720
+  dashSpeed: 10
+  dashDuration: 0.2
   gravity: -9.81
   currentSpeed: 0
+  stiffTime: 1
+  isHiting: 0
 --- !u!1 &1547570109
 GameObject:
   m_ObjectHideFlags: 0
