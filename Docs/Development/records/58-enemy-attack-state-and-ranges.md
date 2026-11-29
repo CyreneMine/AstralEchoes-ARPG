@@ -102,3 +102,7 @@
 - **出招必须挥完**：代码状态机负责决策，动画事件只报告时机（命中帧、收招帧），加超时兜底防止事件丢失；可和记录 56 的状态模式一起说明攻击状态的设计。
 - **配置按 id 查找**：按下标查表"刚好对上"掩盖了配置错误，改为按 id 后错误会直接暴露。
 - **证据**：`Assets/Scripts/Object/Enemy/State/EnemyAttackState.cs`、`EnemyAI.cs`、`EnemyCombat.cs`、`Managers/ConfigMgr.cs`、`UI/GamePanel/MissionItem.cs`、`Resources/GameData/` 下的配置表、`Resources/Animator/Enemy/EnemyAnimator.controller`；本地依赖见 [ASSET_RESTORE.md](../../ASSET_RESTORE.md)。
+
+## 补充（2026-11-29）：千人律者命中半径记录错误
+
+`EnemyConfig.asset` 里千人律者的 `atkRange` 实际是 **1.6**（`e97fdee` 提交时就是 1.6，测试敌人是 1.5），本记录和当时的 STATUS 写成 1.4，是 Claude Code 记录错误。按 1.6 和场景里玩家的尺寸推算，站着不动时实际能被打中的水平距离约 1.83 米（原文按 1.4 推算的是约 1.62 米）。停止距离 1.3 < 出招距离 1.4 < 命中半径 1.6，"出招距离小于命中范围"的结论不变。见[记录 61](61-hit-reaction-and-dodge-invincibility.md)。
