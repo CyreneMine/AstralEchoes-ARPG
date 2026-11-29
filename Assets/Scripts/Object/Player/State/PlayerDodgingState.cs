@@ -8,6 +8,7 @@ public class PlayerDodgingState : PlayerState
     float dashTimer;
     public override void Enter()
     {
+        owner.Health.isInvincible = true;
         dashTimer = owner.DashDuration;
         owner.currentSpeed = owner.DashSpeed;
         owner.Animator.SetTrigger("Quick");
@@ -24,5 +25,6 @@ public class PlayerDodgingState : PlayerState
 
     public override void Exit()
     {
+        owner.Health.isInvincible = false;
     }
 }

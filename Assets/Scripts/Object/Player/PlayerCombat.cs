@@ -13,6 +13,8 @@ public class PlayerCombat : MonoBehaviour
     
     public void OnAttackCheck()
     {
+        if (!animator.GetBool("Attacking"))
+            return;
         switch (PlayerMgr.Instance.currentWeaponType)
         {
             case 0:

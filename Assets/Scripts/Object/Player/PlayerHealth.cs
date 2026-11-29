@@ -1,8 +1,11 @@
 
 public class PlayerHealth : CharacterHealth
 {
+    public bool isInvincible;
     public override void TakeDamage(float damage)
     {
+        if (isInvincible)
+            return;
         base.TakeDamage(damage);
         // UIManager.Instance.GetPanel<GamePanel>().UpdateHpBar(CurrentHp,MaxHp);
     }

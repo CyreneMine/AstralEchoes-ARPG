@@ -49,6 +49,7 @@ public class PlayerController :MonoBehaviour
     private PlayerDodgingState playerDodgingState;
     private PlayerAttackState playerAttackState;
     private PlayerDeadState playerDeadState;
+    private PlayerHitState playerHitState;
     [SerializeField] private float walkSpeed = 2.5f;
     [SerializeField] private float runSpeed = 5f;
     [SerializeField] private float acceleration = 30f; // 加速度
@@ -67,7 +68,11 @@ public class PlayerController :MonoBehaviour
     public bool HasInputMove => hasInputMove;
     private bool attackPressed = false;
     public Vector2 MoveInput => moveInput;
-
+    private float currentDamage;
+    [SerializeField] private float stiffTime;
+    public float CurrentDamage => currentDamage;
+    public float StiffTime => stiffTime;
+    public bool isHiting = false;
     private void Awake()
     {
         inputActionsPlayer =  PlayerMgr.Instance.inputActions.Player;
@@ -81,6 +86,7 @@ public class PlayerController :MonoBehaviour
         playerDodgingState = new PlayerDodgingState(this);
         playerAttackState = new PlayerAttackState(this);
         playerDeadState = new PlayerDeadState(this);
+        playerHitState = new PlayerHitState(this);
         stateMachine.ChangeState(playerMovementState);
     }
 
@@ -88,7 +94,15 @@ public class PlayerController :MonoBehaviour
     {
         stateMachine.ChangeState(newState);
     }
-    
+
+    public void Hit(float damage)
+    {
+        if (health.isDead || isHiting)
+            return;
+        isHiting = true;
+        currentDamage = damage;
+        ChangeState(playerHitState);
+    }
     public void SetPlayerState(bool isDead)
     {
         if (isDead)
@@ -100,11 +114,13 @@ public class PlayerController :MonoBehaviour
     private void OnEnable()
     {
         PlayerMgr.Instance.OnPlayerStateChange +=SetPlayerState;
+        health.OnHurt += Hit;
     }
 
     private void OnDisable()
     {
         PlayerMgr.Instance.OnPlayerStateChange -=SetPlayerState;
+        health.OnHurt -= Hit;
     }
 
     public void SetHorizontalVelocity(Vector3 horizontalVelocity)
@@ -137,7 +153,6 @@ public class PlayerController :MonoBehaviour
     }
     public void AttackEnd()
     {
-        
         animator.SetBool("Attacking",false);
     }
     

@@ -5,6 +5,7 @@ using UnityEngine.Events;
 public class CharacterHealth : MonoBehaviour
 {
     public event UnityAction OnDeath;
+    public event UnityAction<float> OnHurt; 
     public event UnityAction<float,float> OnHealthChange; 
     [SerializeField] private float currentHp;
     private float maxHp, def;
@@ -29,17 +30,19 @@ public class CharacterHealth : MonoBehaviour
         OnHealthChange?.Invoke(currentHp, maxHp);
     }
     
-
+    
     public virtual void TakeDamage(float damage)
     {
         if (isDead)
             return;
-        currentHp -= CalculateDamage(damage);
+        float calculateDamage = CalculateDamage(damage);
+        currentHp -= calculateDamage;
         if (currentHp <= 0)
         {
             currentHp = 0;
             Dead();
         }
+        OnHurt?.Invoke(calculateDamage);
         OnHealthChange?.Invoke(currentHp, maxHp);
     }
 

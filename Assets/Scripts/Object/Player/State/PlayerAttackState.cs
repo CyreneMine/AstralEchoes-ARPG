@@ -33,7 +33,8 @@
 
     public override void Exit()
     {
-        
+        owner.Animator.SetBool("Attacking",false);
+        owner.Animator.ResetTrigger("Atk");
     }
     
 }
