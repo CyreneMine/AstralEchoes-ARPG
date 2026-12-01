@@ -58,9 +58,11 @@ public static class EnvBlockoutSwapper
         var report = new List<string> { DateTime.Now.ToString("O") };
         try
         {
+            AssetDatabase.Refresh(); // 编辑器在后台时不会自动导入新复制进来的贴图
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene open = SceneManager.GetSceneAt(i);
+                report.Add($"打开的场景：{open.path}{(open.isDirty ? "（有没保存的修改）" : "")}");
                 if (open.isDirty)
                 {
                     report.Add($"中止：场景 {open.name} 有没保存的修改，先保存再执行。");
@@ -68,16 +70,21 @@ public static class EnvBlockoutSwapper
                 }
             }
             SceneSetup[] setup = EditorSceneManager.GetSceneManagerSetup();
+            EnsureTileMaterials(report);
             bool async = ShaderUtil.allowAsyncCompilation;
             ShaderUtil.allowAsyncCompilation = false; // 截图时材质不画成占位色
+            bool failed = true;
             try
             {
                 ProcessScene(DemoScenePath, "demo", report);
                 ProcessScene(PracticeScenePath, "practice", report);
+                failed = false;
             }
             finally
             {
                 ShaderUtil.allowAsyncCompilation = async;
+                // 中途出错时，正在处理的场景改了一半、没有保存：先换成空场景把它丢掉，再按原样打开用户的场景（从硬盘读）
+                if (failed) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 if (setup.Length > 0 && setup.All(s => !string.IsNullOrEmpty(s.path)))
                     EditorSceneManager.RestoreSceneManagerSetup(setup);
                 else
@@ -177,6 +184,9 @@ public static class EnvBlockoutSwapper
         }
 
         ReplaceFences(all.Where(t => t != null && !PrefabUtility.IsPartOfPrefabInstance(t) && t.Find("横杆_下") != null && t.Find("横杆_上") != null && t.Find("立柱_1") != null).ToList(), Count);
+        foreach (Transform walls in all.Where(t => t != null && t.name == "边界墙").ToList())
+            ReplaceBoundaryWalls(walls, Count);
+        TileSurfaces(scene, path, Count);
 
         report.Add("替换：" + (counts.Count == 0 ? "没有找到白模（可能已经换过）" : string.Join("、", counts.Select(c => $"{c.Key} {c.Value}"))));
 
@@ -300,6 +310,215 @@ public static class EnvBlockoutSwapper
         }
     }
 
+    // ───────────── 围墙：边界墙的白模方块换成墙段模块（第三轮，Antigravity 建模） ─────────────
+
+    private const float WallStep = 3f;
+
+    // 四面墙的中线两两相交得到四个角，每面墙在两个角之间按约 3 米一段排墙段（按实际长度微调缩放，正好排满），
+    // 角上和每隔 4 段放一根墙柱盖住接缝；墙段正面（模型的 -Z）朝场地中心；隔几段换一个破损墙段打破重复
+    private static void ReplaceBoundaryWalls(Transform group, Action<string> count)
+    {
+        List<Transform> boxes = group.Cast<Transform>()
+            .Where(t => !PrefabUtility.IsPartOfPrefabInstance(t) && t.GetComponent<MeshRenderer>() != null)
+            .ToList();
+        if (boxes.Count < 4) return;
+        List<Transform> alongX = boxes.Where(t => t.lossyScale.x >= t.lossyScale.z).ToList();
+        List<Transform> alongZ = boxes.Where(t => t.lossyScale.x < t.lossyScale.z).ToList();
+        if (alongX.Count != 2 || alongZ.Count != 2) return;
+        float y = boxes[0].position.y - boxes[0].lossyScale.y * 0.5f; // 墙底
+        Vector3 center = new Vector3(alongZ.Average(t => t.position.x), y, alongX.Average(t => t.position.z));
+        float x0 = Mathf.Min(alongZ[0].position.x, alongZ[1].position.x), x1 = Mathf.Max(alongZ[0].position.x, alongZ[1].position.x);
+        float z0 = Mathf.Min(alongX[0].position.z, alongX[1].position.z), z1 = Mathf.Max(alongX[0].position.z, alongX[1].position.z);
+
+        foreach (Transform box in boxes) UnityEngine.Object.DestroyImmediate(box.gameObject); // 位置都读完了再删
+
+        var runs = new List<(Vector3 a, Vector3 b)>();
+        foreach (float z in new[] { z0, z1 }) runs.Add((new Vector3(x0, y, z), new Vector3(x1, y, z)));
+        foreach (float x in new[] { x0, x1 }) runs.Add((new Vector3(x, y, z0), new Vector3(x, y, z1)));
+
+        int segIndex = 0, pillarIndex = 0;
+        foreach (Vector3 corner in new[] { new Vector3(x0, y, z0), new Vector3(x1, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1) })
+        {
+            GameObject pillar = Spawn("SM_Wall_Pillar", group, group.InverseTransformPoint(corner), FacingYaw(Vector3.right, corner, center) - group.eulerAngles.y, Vector3.one);
+            pillar.name = "墙柱_" + (++pillarIndex);
+        }
+        foreach (var (a, b) in runs)
+        {
+            Vector3 d = (b - a).normalized;
+            float length = Vector3.Distance(a, b);
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / WallStep));
+            float seg = length / n;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = a + d * (seg * (i + 0.5f));
+                bool broken = i % 9 == 4 && i < n - 2; // 每面墙两三段，离墙角远一点
+                GameObject wall = Spawn(broken ? "SM_Wall_Segment_Broken" : "SM_Wall_Segment", group, group.InverseTransformPoint(p),
+                    FacingYaw(d, p, center) - group.eulerAngles.y, new Vector3(seg / WallStep, 1f, 1f));
+                wall.name = (broken ? "破损墙段_" : "墙段_") + (++segIndex);
+                if (i > 0 && i % 4 == 0)
+                {
+                    Vector3 joint = a + d * (seg * i);
+                    GameObject pillar = Spawn("SM_Wall_Pillar", group, group.InverseTransformPoint(joint), FacingYaw(d, joint, center) - group.eulerAngles.y, Vector3.one);
+                    pillar.name = "墙柱_" + (++pillarIndex);
+                }
+            }
+        }
+        for (int i = 0; i < segIndex; i++) count("墙段");
+        for (int i = 0; i < pillarIndex; i++) count("墙柱");
+    }
+
+    // 模型的 +X 沿墙的方向，正面（-Z）朝向 center
+    private static float FacingYaw(Vector3 along, Vector3 at, Vector3 center)
+    {
+        float yaw = Mathf.Atan2(-along.z, along.x) * Mathf.Rad2Deg;
+        Vector3 front = Quaternion.Euler(0, yaw, 0) * Vector3.back;
+        Vector3 toCenter = center - at;
+        toCenter.y = 0;
+        return Vector3.Dot(front, toCenter) < 0 ? yaw + 180f : yaw;
+    }
+
+    // ───────────── 地面贴图：白模地面、山崖换成可平铺贴图（第三轮，Antigravity 制作） ─────────────
+
+    private const string TileRoot = ModelRoot + "/Tiling";
+
+    // 贴图名 → 一张贴图代表的实际尺寸（米）
+    private static readonly Dictionary<string, float> TileSizes = new Dictionary<string, float>
+    {
+        { "Flagstone", 4f }, { "PlazaTile", 4f }, { "ArenaTile", 6f }, { "YardDirt", 4f }, { "CliffRock", 6f }, { "PathStrip", 6f },
+    };
+
+    // 按物体名决定用哪张贴图（名字来自 DemoSceneBuilder），重复执行时也能认出已经换过的物体
+    private static string TileFor(string objectName)
+    {
+        if (objectName == "地面") return "Flagstone";
+        if (objectName == "广场地砖" || objectName == "纹饰内圈" || objectName == "引导员平台") return "PlazaTile";
+        if (objectName == "训练地坪") return "YardDirt";
+        if (objectName.StartsWith("石路")) return "PathStrip";
+        if (objectName.StartsWith("山崖_")) return "CliffRock";
+        if (objectName == "场地地坪" || objectName == "中心地坪") return "ArenaTile";
+        return null;
+    }
+
+    private static void EnsureTileMaterials(List<string> report)
+    {
+        EnsureFolder(TileRoot + "/Materials");
+        foreach (var pair in TileSizes)
+        {
+            string basePath = $"{TileRoot}/Textures/T_{pair.Key}_BaseColor.png";
+            string normalPath = $"{TileRoot}/Textures/T_{pair.Key}_Normal.png";
+            SetupTileTexture(basePath, false);
+            SetupTileTexture(normalPath, true);
+            string matPath = $"{TileRoot}/Materials/M_Tile_{pair.Key}.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, matPath);
+                mat.SetColor("_BaseColor", new Color(0.92f, 0.92f, 0.94f, 1f)); // 想调整地面明暗就改这个颜色（只在新建时设）
+                mat.SetFloat("_Smoothness", 0.15f);
+                mat.SetFloat("_Metallic", 0f);
+                report.Add("新建地面材质 " + matPath);
+            }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(basePath));
+            mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
+            mat.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(mat);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
+    private static void SetupTileTexture(string path, bool normal)
+    {
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (importer == null) throw new FileNotFoundException("找不到 " + path);
+        bool changed = false;
+        if (normal && importer.textureType != TextureImporterType.NormalMap) { importer.textureType = TextureImporterType.NormalMap; changed = true; }
+        if (importer.wrapMode != TextureWrapMode.Repeat) { importer.wrapMode = TextureWrapMode.Repeat; changed = true; }
+        if (importer.anisoLevel < 8) { importer.anisoLevel = 8; changed = true; } // 地面多是斜着看，各向异性过滤让远处不糊
+        if (changed) importer.SaveAndReimport();
+    }
+
+    // 白模方块和圆盘的 UV 是 0～1 拉满整个面，铺贴图会被拉伸。这里按世界坐标重算 UV（每个面按朝向投影，1 张贴图 = TileSizes 米），
+    // 生成新网格存到场景同名目录的 TiledMeshes 下，相邻物体的贴图也能接上。石路用条带贴图：横向 0～1 是整条路宽，纵向按长度重复。
+    private static void TileSurfaces(Scene scene, string scenePath, Action<string> count)
+    {
+        string meshDir = scenePath.Substring(0, scenePath.Length - ".unity".Length) + "/TiledMeshes";
+        foreach (MeshRenderer renderer in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshRenderer>(true)))
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(renderer)) continue;
+            string tile = TileFor(renderer.name);
+            var filter = renderer.GetComponent<MeshFilter>();
+            if (tile == null || filter == null || filter.sharedMesh == null) continue;
+            EnsureFolder(meshDir);
+            Mesh mesh = BuildTiledMesh(filter.sharedMesh, renderer.transform, TileSizes[tile], tile == "PathStrip");
+            string meshPath = $"{meshDir}/{renderer.name}.asset";
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(mesh, meshPath);
+                existing = mesh;
+            }
+            else if (existing != mesh)
+            {
+                existing.Clear();
+                existing.vertices = mesh.vertices;
+                existing.normals = mesh.normals;
+                existing.uv = mesh.uv;
+                existing.triangles = mesh.triangles;
+                existing.RecalculateTangents();
+                existing.RecalculateBounds();
+                EditorUtility.SetDirty(existing);
+                UnityEngine.Object.DestroyImmediate(mesh);
+            }
+            filter.sharedMesh = existing;
+            renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{TileRoot}/Materials/M_Tile_{tile}.mat");
+            count("地面贴图·" + tile);
+        }
+        AssetDatabase.SaveAssets();
+    }
+
+    private static Mesh BuildTiledMesh(Mesh source, Transform t, float tileSize, bool strip)
+    {
+        Vector3[] vertices = source.vertices;
+        Vector3[] normals = source.normals;
+        var uv = new Vector2[vertices.Length];
+        Vector3 scale = t.lossyScale;
+        bool longAlongX = scale.x > scale.z;
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Vector3 w = t.TransformPoint(vertices[i]);
+            Vector3 n = t.TransformDirection(normals[i]);
+            float ax = Mathf.Abs(n.x), ay = Mathf.Abs(n.y), az = Mathf.Abs(n.z);
+            if (strip && ay >= ax && ay >= az)
+            {
+                // 条带：横向按物体自身坐标归一到 0～1，纵向按世界长度
+                Vector3 local = vertices[i];
+                float across = (longAlongX ? local.z : local.x) + 0.5f;
+                float along = longAlongX ? w.x : w.z;
+                uv[i] = new Vector2(across, along / tileSize);
+            }
+            else if (ay >= ax && ay >= az) uv[i] = new Vector2(w.x, w.z) / tileSize;  // 顶面、底面
+            else if (ax >= az) uv[i] = new Vector2(w.z, w.y) / tileSize;              // 朝 ±X 的侧面：横向沿 Z，纵向沿高度（岩层保持水平）
+            else uv[i] = new Vector2(w.x, w.y) / tileSize;                            // 朝 ±Z 的侧面
+        }
+        var mesh = new Mesh { name = "Tiled_" + t.name };
+        mesh.vertices = vertices;
+        mesh.normals = normals;
+        mesh.uv = uv;
+        mesh.triangles = source.triangles;
+        mesh.RecalculateTangents();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        string parent = Path.GetDirectoryName(path).Replace('\\', '/');
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+    }
+
     // 关键路径：出生点到任务目标、敌人到巡逻点、刷怪点之间
     private static List<(string label, Func<Vector3?> from, Func<Vector3?> to)> Routes(string tag)
     {
@@ -374,12 +593,14 @@ public static class EnvBlockoutSwapper
             shots.Add(("gate", new Vector3(3, 2.5f, 24), new Vector3(0, 3.5f, 34), false, 0));
             shots.Add(("arena", new Vector3(0, 15, 30), new Vector3(0, 0, 55), false, 0));
             shots.Add(("altar", new Vector3(5, 4, 58), new Vector3(0, 2, 70), false, 0));
+            shots.Add(("plaza", new Vector3(0, 7, -21), new Vector3(0, 0, -6), false, 0));
         }
         else
         {
             shots.Add(("top", new Vector3(0, 120, 0), new Vector3(0, 0, 0), true, 48f));
             shots.Add(("device", new Vector3(9, 5, -10), new Vector3(0, 2.8f, 0), false, 0));
             shots.Add(("corner", new Vector3(-27, 5, -29), new Vector3(-37, 1, -36), false, 0));
+            shots.Add(("wall", new Vector3(-30, 4, -36), new Vector3(-44, 1.5f, -24), false, 0));
         }
         foreach (var s in shots)
         {

@@ -153,7 +153,35 @@ public static class EnvModelImporter
                     Box(new Vector3(-1.485f, 1.7f, -1.485f), new Vector3(0.7f, 1.4f, 0.7f)),
                 })
             },
+            // 第三轮（Antigravity）：围墙模块。碰撞体都按 3 米高、1 米厚的墙身，破损墙段也按完整墙身挡住，边界不留缺口
+            {
+                "SM_Wall_Segment", (new Vector3(3.000f, 3.180f, 1.100f), new[]
+                {
+                    Box(new Vector3(0, 1.5f, 0), new Vector3(3.0f, 3.0f, 1.0f)),
+                })
+            },
+            {
+                "SM_Wall_Pillar", (new Vector3(1.200f, 3.600f, 1.200f), new[]
+                {
+                    Box(new Vector3(0, 1.8f, 0), new Vector3(1.2f, 3.6f, 1.2f)),
+                })
+            },
+            {
+                "SM_Wall_Segment_Broken", (new Vector3(3.000f, 3.180f, 1.630f), new[]
+                {
+                    Box(new Vector3(0, 1.5f, 0), new Vector3(3.0f, 3.0f, 1.0f)),
+                })
+            },
         };
+
+    // 新建材质时的颜色倍率。默认 0.82 压暗偏浅的烘焙石材；围墙贴图比石灯柱还亮约 6%，再多压一点
+    private static readonly Color DefaultTint = new Color(0.82f, 0.82f, 0.84f, 1f);
+    private static readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>
+    {
+        { "SM_Wall_Segment", new Color(0.77f, 0.77f, 0.79f, 1f) },
+        { "SM_Wall_Pillar", new Color(0.77f, 0.77f, 0.79f, 1f) },
+        { "SM_Wall_Segment_Broken", new Color(0.77f, 0.77f, 0.79f, 1f) },
+    };
 
     private static double nextPoll;
 
@@ -252,7 +280,7 @@ public static class EnvModelImporter
             baked = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             AssetDatabase.CreateAsset(baked, matPath);
             // 烘焙出来的石材偏浅偏蓝，统一压一点；想调整整体明暗就改这个颜色（只在新建时设，之后手调的值不会被覆盖）
-            baked.SetColor("_BaseColor", new Color(0.82f, 0.82f, 0.84f, 1f));
+            baked.SetColor("_BaseColor", Tints.TryGetValue(name, out Color tint) ? tint : DefaultTint);
             baked.SetFloat("_Metallic", 0f);
             baked.SetFloat("_Smoothness", 0.25f);
         }
