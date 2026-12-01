@@ -101,3 +101,16 @@
   - 条件显示的按钮放进布局组，隐藏后自动补位。
 - 素材来源：背景和切图为 AI 生成（Codex），补充的控件、图标、渐变由 Claude Code 用 Pillow 绘制；用到论文或答辩里时，图注要写明来源。
 - 文件：`Assets/Editor/MenuPanelSetup.cs`；预制件和图片都是本地资源，见 [ASSET_RESTORE](../../ASSET_RESTORE.md)。
+
+## 补充（12-01）：加载界面、死亡界面与请求文件
+
+协助工具：Claude Code。起因是做 GameFlow（[记录 67](67-gameflow-state-machine.md)）时，用户问"使用现有的素材可以设计一个加载面板吗"，之后又让 Claude Code 生成死亡面板的布局。和本记录一样只搭布局、不挂脚本；两个面板的脚本由用户编写。
+
+- **加载界面 `LoadingPanel`**：全屏背景按原图比例铺满并挡住点击；底部渐变压暗；左下"提示"和一句提示文字（默认写的是已实现的冲刺无敌）；底部一条细线进度条，填充 `Bottom/ProgressBar/imgProgress` 是 Filled 水平类型（和玩家血条一样写 `fillAmount`），两端金色小菱形；右侧百分比 `txtProgress`、"正在加载" `txtLoading` 和转圈图标 `Spinner`。内容锚在屏幕底部，提示锚左、进度文字锚右。
+  - 背景用 AI 生图里专门为加载界面做的两张：B4-4 v1 钟室（`Background/Loading_BellChamber`）和 B4-3 v1 旧桥（`Loading_OldBridge`），原样复制。先默认旧桥，用户看过两版预览后选了**钟室**作为默认，旧桥留作备选。
+  - Claude Code 用 Pillow 画了两张辅助图：底部渐变 `Background/BottomShade.png`（4 × 256）、进度条柔光 `Controls/Bar_Glow.png`（4 × 32，中间 4 像素实心，上下柔光）。
+  - 第一版底部压暗太淡，提示文字压在亮的石板路上看不清；和菜单遮罩同样是 Linear 色彩空间的原因，把渐变的透明度曲线提前、加强（下沿约 96%）后重新渲染。
+- **死亡界面 `DeathPanel`**：全屏遮罩（死亡时光标显示，挡住下面 GamePanel 的按钮）；标题"你倒下了"放在一直没用到的提示条 `HUD/Notify_Plate` 上；说明文字"回到出生点重新挑战，或返回标题"；两个按钮 `Content/btnRetry`（主操作，发光底图、青色文字）和 `Content/btnBackToTitle`，内容整体居中。
+- **工具改动**：`MenuPanelSetup` 新增上面两个面板；编辑器开着时可以写 `Temp/MenuUI.request` 触发（`build <面板名>` 只生成一个面板、已存在时不覆盖；`preview <面板名> <目录> [底图]` 只渲染一个面板），结果写到 `Logs/MenuUI/result.txt`。这样调整布局时不用关 Unity，也不会碰到其他已挂脚本的面板。
+- **验证**：编辑器预览两次加载界面（旧桥、钟室）、一次死亡界面（垫演示场景战斗场地的实际截图），文字都放得下，0 个错误；预览图在本地 `素材/界面设计/预制件预览/`。之后用户给 LoadingPanel 挂上脚本，进度条在游戏里能平滑走满（用户实测，当次聊天）；DeathPanel 还没有脚本（#59）。
+- **备份**：把默认背景换成钟室时直接改了预制件里的图片引用，改前的 LoadingPanel 备份在工程的 `Backups/2026-12-01_LoadingPanel/`。

@@ -78,10 +78,11 @@
 | [60](records/60-dash-to-run-without-moveweight.md) | 11-29 | 冲刺接跑步：冲刺后停顿的原因（MoveWeight 曲线为 0、进入冲刺的过渡比冲刺还长）、去掉 MoveWeight 改用 Velocity 条件 | 用户实测冲刺直接接跑步、连续冲刺正常；冲刺收尾按攻击的延迟留在 #46 |
 | [61](records/61-hit-reaction-and-dodge-invincibility.md) | 11-29 | 受击硬直与闪避无敌：OnHurt 事件、玩家和怪物的重复受击规则、打断动作时的清理、无敌和极限闪避判定的区别 | 用户实测通过；硬直中再挨打未测，控制台自动检查未重跑；移动取消窗口等留在 #46，精英打断见 #47 |
 | [62](records/62-ui-reskin-with-ai-frames.md) | 11-30 | 界面换皮：AI 生成切图接入 11 个面板预制件，玩家 HUD 血条与敌人头顶血条分开，换皮工具与截图核对 | 编辑器批处理截图核对、引用比对；Play Mode 未回归 |
-| [63](records/63-menu-panels-layout.md) | 11-30 | 菜单界面布局：开始界面、ESC 菜单、操作说明、设置、确认框五个预制件（只有布局，未挂脚本），补画控件和图标，Linear 色彩空间下的遮罩不透明度，预览与效果图对比 | 编辑器批处理预览，与效果图偏差不超过 4 像素；未挂脚本、未进 Play Mode；控制台 Esc 冲突待办 |
+| [63](records/63-menu-panels-layout.md) | 11-30 | 菜单界面布局：开始界面、ESC 菜单、操作说明、设置、确认框五个预制件（只有布局，未挂脚本），补画控件和图标，Linear 色彩空间下的遮罩不透明度，预览与效果图对比；12-01 补充加载界面、死亡界面两个布局和请求文件（编辑器开着时单独生成、预览一个面板） | 编辑器批处理预览，与效果图偏差不超过 4 像素；未挂脚本、未进 Play Mode；控制台 Esc 冲突待办 |
 | [64](records/64-demo-and-practice-scenes.md) | 11-30 | 演示场景与练习场：编辑器工具生成白模场景，演示任务 1、NPC 2、训练木桩只改配置，NPC 编号避开敌人编号的原因 | Play Mode 自动检查 33/33（白模版本）；没有真人试玩 |
 | [65](records/65-ui-font-source-han-sans.md) | 11-30 | 界面字体换成思源黑体：华文琥珀的授权边界、动态 TMP 字体、行高变大导致截断文字消失 | 编辑器替换 79 处、文字都放得下；Play Mode 未回归 |
-| [66](records/66-environment-models-import-and-swap.md) | 11-30 | 场景物件模型：脚本建模还是 MCP、两轮审查与贴图烘焙、导入工具、用户手动替换一次、白模批量替换与 NavMesh 重烘 | 编辑器核对尺寸和路径，前后截图；未进 Play Mode |
+| [66](records/66-environment-models-import-and-swap.md) | 11-30 | 场景物件模型：脚本建模还是 MCP、两轮审查与贴图烘焙、导入工具、用户手动替换一次、白模批量替换与 NavMesh 重烘；12-01 补充第三轮：围墙模块、地面平铺贴图与按世界坐标重算 UV | 编辑器核对尺寸和路径，前后截图；未进 Play Mode |
+| [67](records/67-gameflow-state-machine.md) | 12-01 | 游戏流程状态机 GameFlow：流程层与 UI 层分工，Main 报到与 `sceneLoaded` 的取舍，进入状态又加载场景导致的死循环，加载进度平滑，暂停用请求计数加弹窗栈，ESC 逐层关闭与 Alt 光标 | 作者实测从开始界面进入演示场景、进度条、Alt 与对话光标；其余待回归（#60），死亡流程待写（#59） |
 
 ## 本机 Git 配置
 

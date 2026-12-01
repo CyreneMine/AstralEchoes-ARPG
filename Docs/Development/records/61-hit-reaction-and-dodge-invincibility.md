@@ -96,3 +96,4 @@
   - 构建出来的游戏里有调试控制台的按钮，按 F1 也能打开。常见做法是调试工具只在编辑器和 Development Build 里启用。控制台由 Claude Code 维护，在 `DevConsole.Awake` 开头判断 `Debug.isDebugBuild`，为假时关掉控制台自己的物体（`b5dcaff`）。编辑器里用法不变；想在构建版里调试，勾上 Development Build 打包即可。
   - `Desk/` 不在 `.gitignore` 里，加上 `/[Dd]esk/`，避免误传构建文件（`3d5a7c2`）。
 - **未验证**：改完之后没有重新构建，"发布版里不出现控制台"还要下次构建时确认（本次推送时开 Issue）。
+- **12-01 补查 `DefaultVolumeProfile.asset`（暂不提交）**：这次构建还改了默认 Volume：组件列表里去掉了 `OutlineVolumeComponent`、`OasisFogVolumeComponent`，并给现有组件补了新参数（`worldOffset`、`filter`）。Claude Code 查明：这两个组件的脚本在工程和 `Library/PackageCache` 里都不存在，从 10-15 建库起就是丢失脚本的空条目，从来没有生效过（不是 Nilo 着色器的东西，角色描边来自材质自带的描边 Pass）；文件修改时间 11-29 20:46 和构建开始时间一致，是 URP 的构建预处理 `URPPreprocessBuild.EnsureVolumeProfile` 调用 `VolumeProfileUtils.TryEnsureAllOverridesForDefaultProfile` 删掉空组件、补齐参数造成的，对画面没有影响。被删的两个数据块还留在文件里，没有引用。建议和 `4650c6b` 一样作为构建写入的设置提交；不提交的话，每次构建都会重做一遍并在日志里提示。用户决定先不提交（12-01）。

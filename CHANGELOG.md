@@ -2,6 +2,14 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-01
+
+- **游戏流程状态机 GameFlow（#17）**（`d7e6778`、`f4f5efc`）：用户编写，Claude Code 讲解企业常见做法、审查和排查。标题、加载、游戏中、死亡四个状态，第一个场景加载前自启动并订阅 `sceneLoaded`，只有加载状态负责加载场景，进度条平滑追赶真实进度；删除 Main，Build Settings 改为 BeginScene 第一。过程中排查了"进入状态又加载场景"导致的死循环。作者实测从开始界面进入演示场景正常，其余待回归（#60），死亡流程待写（#59）。[记录 67](Docs/Development/records/67-gameflow-state-machine.md)
+- **暂停请求计数与 ESC 逐层关闭（#23，关闭 #22）**（`d7e6778`）：用户编写，Claude Code 建议和审查。面板只声明是否暂停、是否参与 ESC 逐层关闭，UIManager 在创建和销毁面板时统一处理；ESC 和按住 Alt 显示光标移到游戏状态；`SetCursorState` 改名 `ShowCursor`，关输入只关 Player map。作者实测按住 Alt 打开任务面板、点对话按钮后松开，光标正常。[记录 67](Docs/Development/records/67-gameflow-state-machine.md)
+- **加载界面与死亡界面布局（本地预制件，不入库）**（工具 `6421a2e`）：Claude Code 完成，默认背景由用户选定钟室。加载界面用 AI 生图的两张加载图做背景，死亡界面用提示条做标题底板；布局工具支持编辑器开着时单独生成、预览一个面板。[记录 63 补充](Docs/Development/records/63-menu-panels-layout.md)
+- **场景物件第三轮：围墙与平铺地面（模型、贴图为本地素材）**（`efa132c`、`f4f5efc`）：Antigravity 用 Blender 脚本制作围墙模块和 6 套平铺贴图，Claude Code 在另一个会话里导入，并替换两个场景的边界墙和地面；NavMesh 重新烘焙，关键路径长度不变；未进 Play Mode（#48）。[记录 66 补充](Docs/Development/records/66-environment-models-import-and-swap.md)
+- **默认 Volume 的改动暂不提交**：11-29 构建时 URP 预处理删掉了两个早已丢失脚本的空组件，对画面没有影响；用户决定先不提交。[记录 61 补充](Docs/Development/records/61-hit-reaction-and-dodge-invincibility.md)
+
 ## 2026-11-30
 
 - **开始界面与场景切换（#17，进行中）**（`db936a2`、`8f24caa`）：用户编写。开始场景 BeginScene 和 `BeginPanel`：「继续游戏」进入演示场景、「练习」进入练习场，加载完显示 HUD 并锁定光标；`BasePanel` 显示、隐藏时关闭交互；`Main` 先显示开始界面；对话结束时关闭点击。新游戏和设置按钮待写，没有测试记录。
