@@ -4,6 +4,8 @@ using UnityEngine.Events;
 
 public abstract class BasePanel : MonoBehaviour
 {
+    public virtual bool PauseGame => false;
+    public virtual bool IsPopup => false;//参与逐层关闭
     public abstract void Init();
     private bool isShow = false;
     private CanvasGroup canvasGroup;

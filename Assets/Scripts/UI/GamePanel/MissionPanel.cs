@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class MissionPanel : BasePanel
 {
+    public override bool IsPopup => true;
+    public override bool PauseGame => true;
     public TMP_Text txtTarget,txtDescription,txtTitleName;
     public GameObject reward;
     public GameObject missionListContent;
@@ -14,11 +16,9 @@ public class MissionPanel : BasePanel
     private bool hasSelected = false;
     public override void Init()
     {
-        Cursor.lockState = CursorLockMode.None;
         closeBtn.onClick.AddListener(() =>
         {
             UIManager.Instance.HidePanel<MissionPanel>();
-            Cursor.lockState = CursorLockMode.Locked;
         });
         List<MissionSaveData> list = MissionMgr.Instance.playerMissionProgress.missions;
         foreach (MissionSaveData data in list)
@@ -41,16 +41,10 @@ public class MissionPanel : BasePanel
     {
         base.ShowMe();
         UIManager.Instance.HidePanel<GamePanel>();
-        Time.timeScale = 0;
     }
 
     public override void HideMe(UnityAction callback = null)
     {
-        callback += () =>
-        {
-            PlayerMgr.Instance.SetCursorState(false);
-            Time.timeScale = 1;
-        };
         base.HideMe(callback);
         UIManager.Instance.ShowPanel<GamePanel>();
     }

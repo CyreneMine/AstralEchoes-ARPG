@@ -90,7 +90,7 @@ public class PlayerController :MonoBehaviour
         stateMachine.ChangeState(playerMovementState);
     }
 
-    public void ChangeState(IState newState)
+    public void ChangeState(PlayerState newState)
     {
         stateMachine.ChangeState(newState);
     }

@@ -14,7 +14,7 @@ public class InteractPanel : BasePanel
         base.Update();
         if (gameObject.activeSelf)
         {
-            if (Keyboard.current.fKey.wasPressedThisFrame)
+            if (PlayerMgr.Instance.inputActions.Player.Interact.WasPressedThisFrame())
             {
                 ClickDialogue();
             }
@@ -32,7 +32,6 @@ public class InteractPanel : BasePanel
         {
             foreach (Button buttonObj in buttonObjs)
             {
-                //TODO 暂时写法 后续用数据结构统一管理
                 Button button = buttonObj;
                 if (button.GetComponentInChildren<TMP_Text>().text.Equals("对话"))
                 {
@@ -48,7 +47,7 @@ public class InteractPanel : BasePanel
     }
     public void ClickDialogue()
     {
-        Cursor.lockState = CursorLockMode.None;
+        PlayerMgr.Instance.ShowCursor(true);
         //如果触发按钮显示 必定存在GamePanel
         if (otherObj.GetComponent<TestDialogue>() !=null)
         {

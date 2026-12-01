@@ -53,7 +53,7 @@ public class DialoguePanel : BasePanel
         base.ShowMe();
         PlayerMgr.Instance.CloseInput();
         DialogueMgr.Instance.dialoguePanel = this;
-        PlayerMgr.Instance.SetCursorState(true);
+        PlayerMgr.Instance.ShowCursor(true);
         PlayerMgr.Instance.canInput = false;
     }
 
@@ -63,7 +63,7 @@ public class DialoguePanel : BasePanel
         {
             PlayerMgr.Instance.canInput = true;
             PlayerMgr.Instance.OpenInput();
-            PlayerMgr.Instance.SetCursorState(false);
+            PlayerMgr.Instance.ShowCursor(false);
         };
         base.HideMe(callback);
     }

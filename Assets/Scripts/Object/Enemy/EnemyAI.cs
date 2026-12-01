@@ -64,7 +64,7 @@ public class EnemyAI : MonoBehaviour
         chaseStartPos = transform.position;
         ChangeState(ChaseState);
     }
-    public void ChangeState(IState state)
+    public void ChangeState(EnemyState state)
     {
         stateMachine.ChangeState(state);
     }

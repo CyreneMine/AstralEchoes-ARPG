@@ -46,7 +46,6 @@ public class TestDialogue : MonoBehaviour
         //暂时写死 0号任务
         string path = $"Npc/{npcId}/Mission_{npcData.missionIds[currenMissionId]}_Accept";
         DialogueMgr.Instance.StartDialogue(path,npcData.missionIds[currenMissionId],npcId);
-        Debug.Log($"开始对话");
     }
     public void ReStartOverlap()
     {

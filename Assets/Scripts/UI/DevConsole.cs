@@ -152,7 +152,7 @@ public class DevConsole : MonoBehaviour
 
         // 控制台打开期间松开 Alt 会退出光标模式，这里重新进入，保证光标可用、镜头保持锁定。
         if (isOpen && !PlayerMgr.Instance.CurrentIsCursor)
-            PlayerMgr.Instance.SetCursorState(true);
+            PlayerMgr.Instance.ShowCursor(true);
 
         if (isOpen && Time.unscaledTime >= refreshAt)
         {
@@ -211,7 +211,7 @@ public class DevConsole : MonoBehaviour
                 Pause(targetPlayer.GetComponent<PlayerCombat>());
             }
             previousCursorMode = PlayerMgr.Instance.CurrentIsCursor;
-            PlayerMgr.Instance.SetCursorState(true);
+            PlayerMgr.Instance.ShowCursor(true);
             BindItemEvents();
             RebuildItemList();
             RefreshItemDetail();
@@ -228,7 +228,7 @@ public class DevConsole : MonoBehaviour
             pausedBehaviours.Clear();
             UnbindItemEvents();
             pendingConfirm = null;
-            PlayerMgr.Instance.SetCursorState(previousCursorMode);
+            PlayerMgr.Instance.ShowCursor(previousCursorMode);
         }
     }
 

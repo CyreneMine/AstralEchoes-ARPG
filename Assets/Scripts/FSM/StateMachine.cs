@@ -6,11 +6,11 @@ public class StateMachine
     {
         currentState?.Exit();
         currentState = newState;
-        currentState.Enter();
+        currentState?.Enter();
     }
     public void Update()
     {
-        currentState.Update();
+        currentState?.Update();
     }
     
 }

@@ -288,7 +288,7 @@ public static class DevConsoleSetup
                 Click("FullHealth");
 
                 // 2. 模拟松开 Alt：退出光标模式，等控制台下一帧重新进入
-                PlayerMgr.Instance.SetCursorState(false);
+                PlayerMgr.Instance.ShowCursor(false);
                 stageFrame = Time.frameCount;
                 SessionState.SetString(StageKey, "AltReentry");
             }

@@ -17,12 +17,10 @@ public class GamePanel : BasePanel
         btnMission.onClick.AddListener(() =>
         {
             UIManager.Instance.ShowPanel<MissionPanel>();
-            PlayerMgr.Instance.inputActions.Disable();
         });
         btnBag.onClick.AddListener(() =>
         {
             UIManager.Instance.ShowPanel<BagPanel>();
-            PlayerMgr.Instance.inputActions.Disable();
         });
         btnBuff.onClick.AddListener(() =>
         {
@@ -32,21 +30,9 @@ public class GamePanel : BasePanel
                 return;
             }
             UIManager.Instance.ShowPanel<BuffPanel>();
-            PlayerMgr.Instance.inputActions.Disable();
         });
         UpdateLvTxt();
     }
-    protected override void Update()
-    {
-        base.Update();
-        if (UIManager.Instance.GetPanel<MissionPanel>() != null)
-            return;
-        if (Keyboard.current.leftAltKey.wasPressedThisFrame)
-            PlayerMgr.Instance.SetCursorState(true);
-        if (Keyboard.current.leftAltKey.wasReleasedThisFrame)
-            PlayerMgr.Instance.SetCursorState(false);
-    }
-
     public void OnBuffChoiceChange(int choice)
     {
         choiceCount = choice;

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerMgr :BaseManager<PlayerMgr>
 {
-    private bool isCursor;
+    private bool isCursor = true;
     public bool CurrentIsCursor => isCursor;
     public event UnityAction<bool> OnCursorChanged;
     public event UnityAction<bool> OnPlayerStateChange;
@@ -47,7 +47,7 @@ public class PlayerMgr :BaseManager<PlayerMgr>
         //true为死亡
         OnPlayerStateChange?.Invoke(state);
     }
-    public void SetCursorState(bool state)
+    public void ShowCursor(bool state)
     {
         if (state == isCursor)
             return;
@@ -75,12 +75,12 @@ public class PlayerMgr :BaseManager<PlayerMgr>
 
     public void CloseInput()
     {
-        inputActions.Disable();
+        inputActions.Player.Disable();
     }
 
     public void OpenInput()
     {
-        inputActions.Enable();
+        inputActions.Player.Enable();
     }
     public void ClearPlayerMgr()
     {

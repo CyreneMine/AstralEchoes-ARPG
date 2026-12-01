@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class BagPanel : BasePanel
 {
+    public override bool IsPopup => true;
+    public override bool PauseGame => true;
     public DetailPanel detailPanel;
     public Transform bagParent;
     public GameObject bagSlotPrefab;
@@ -14,7 +16,7 @@ public class BagPanel : BasePanel
     private Dictionary<int, BagSlot> bagDataDic = new Dictionary<int, BagSlot>();
     public override void Init()
     {
-        PlayerMgr.Instance.SetCursorState(true);
+        PlayerMgr.Instance.ShowCursor(true);
         btnClose.onClick.AddListener(() =>
         {
             UIManager.Instance.HidePanel<BagPanel>();
@@ -76,15 +78,13 @@ public class BagPanel : BasePanel
     {
         base.ShowMe();
         UIManager.Instance.HidePanel<GamePanel>();
-        Time.timeScale = 0;
     }
 
     public override void HideMe(UnityAction callback = null)
     {
         callback += () =>
         {
-            PlayerMgr.Instance.SetCursorState(false);
-            Time.timeScale = 1;
+            PlayerMgr.Instance.ShowCursor(false);
         };
         base.HideMe(callback);
         UIManager.Instance.ShowPanel<GamePanel>();
