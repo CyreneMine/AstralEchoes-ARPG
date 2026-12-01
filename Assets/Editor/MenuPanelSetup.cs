@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 菜单界面布局工具（Claude Code 维护，2026-11-30）
-// 生成开始界面、ESC 暂停菜单、操作说明、设置、确认框五个面板预制件到 Resources/UI，只搭 UI 物体：
+// 菜单界面布局工具（Claude Code 维护，2026-11-30；12-01 加入加载界面、死亡界面）
+// 生成开始界面、ESC 暂停菜单、操作说明、设置、确认框、加载界面、死亡界面七个面板预制件到 Resources/UI，只搭 UI 物体：
 // 不挂面板脚本、不写按钮逻辑，设置页的开关、下拉框、滑条也只是样式，不会实际生效。面板脚本由用户编写后挂到根物体上，再拖引用。
 // 预制件名就是 UIManager.ShowPanel<T>() 要用的类名。坐标按设计稿的 1920×1080 线框坐标（本地素材目录 素材/界面设计/布局坐标_wireframes.py）。
 // 预制件已存在时默认不覆盖：覆盖会丢掉用户挂的脚本和拖好的引用。Resources/UI 不在 Git 里，覆盖前先备份。
@@ -16,12 +16,13 @@ using UnityEngine.UI;
 // 命令行：
 //   Unity.exe -batchmode -projectPath <工程> -executeMethod MenuPanelSetup.BuildFromCommandLine [-overwrite] -quit
 //   Unity.exe -batchmode -projectPath <工程> -executeMethod MenuPanelSetup.PreviewFromCommandLine -shotDir <目录> [-previewBg <游戏画面底图>] -quit
+// 编辑器开着时：写 Temp/MenuUI.request 触发（每行一条，见文件末尾“请求文件”一节），结果写到 Logs/MenuUI/result.txt。
 public static class MenuPanelSetup
 {
     private const string UIDir = "Assets/Resources/UI/";
     private const string ArtDir = "Assets/ArtRes/UI/";
     // 设置面板叫 SettingPanel：和用户的面板脚本类名一致（11-30 由 SettingsPanel 改名）
-    private static readonly string[] PanelNames = { "BeginPanel", "PausePanel", "ControlsPanel", "SettingPanel", "ConfirmPanel" };
+    private static readonly string[] PanelNames = { "BeginPanel", "PausePanel", "ControlsPanel", "SettingPanel", "ConfirmPanel", "LoadingPanel", "DeathPanel" };
 
     private const int UILayer = 5;
 
@@ -37,6 +38,8 @@ public static class MenuPanelSetup
     // 不透明度 0.55 看起来只压到约 70%，所以用 0.84（0.45 的 2.2 次方约 0.17）
     private static readonly Color MaskColor = new Color32(0x05, 0x07, 0x11, 0xD6);
     private static readonly Color ShadeColor = new Color32(0x08, 0x0C, 0x18, 0xFF);
+    // 加载进度条底下的细线：浅色文字色，约 25% 不透明
+    private static readonly Color BarTrack = new Color32(0xEC, 0xE4, 0xD0, 0x40);
 
     // 九宫格倍数（Pixels Per Unit Multiplier），越大四角越小。
     // 窗口用 1.0：原图角饰约 27 像素，效果图里窗口角饰约 30 像素（任务参考值 1.5 时只有 18 像素，偏小）
@@ -108,8 +111,43 @@ public static class MenuPanelSetup
         BuildIfNeeded("ControlsPanel", overwrite, BuildControlsPanel);
         BuildIfNeeded("SettingPanel", overwrite, BuildSettingPanel);
         BuildIfNeeded("ConfirmPanel", overwrite, BuildConfirmPanel);
+        BuildIfNeeded("LoadingPanel", overwrite, BuildLoadingPanel);
+        BuildIfNeeded("DeathPanel", overwrite, BuildDeathPanel);
         AssetDatabase.SaveAssets();
         Debug.Log("[MenuPanelSetup] 完成，错误 " + errorCount + " 个");
+    }
+
+    // 只生成一个面板（已存在时不覆盖），不碰其他面板；只重设加载界面自己的切图导入
+    public static void BuildOne(string name)
+    {
+        errorCount = 0;
+        System.Func<GameObject> builder = GetBuilder(name);
+        if (builder == null)
+        {
+            Error("没有这个面板：" + name);
+            return;
+        }
+        if (name == "LoadingPanel")
+            ImportLoadingSprites();
+        LoadFont();
+        BuildIfNeeded(name, false, builder);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[MenuPanelSetup] " + name + " 完成，错误 " + errorCount + " 个");
+    }
+
+    private static System.Func<GameObject> GetBuilder(string name)
+    {
+        switch (name)
+        {
+            case "BeginPanel": return BuildBeginPanel;
+            case "PausePanel": return BuildPausePanel;
+            case "ControlsPanel": return BuildControlsPanel;
+            case "SettingPanel": return BuildSettingPanel;
+            case "ConfirmPanel": return BuildConfirmPanel;
+            case "LoadingPanel": return BuildLoadingPanel;
+            case "DeathPanel": return BuildDeathPanel;
+            default: return null;
+        }
     }
 
     private static List<string> ExistingPanels()
@@ -367,6 +405,161 @@ public static class MenuPanelSetup
         NewButton(window, o, "btnCancel", "取消", 690f, 640f, 250f, 64f, 30f, false);
         NewButton(window, o, "btnConfirm", "确定", 980f, 640f, 250f, 64f, 30f, true);
         return root;
+    }
+
+    // ───────────────────────────── 加载界面 ─────────────────────────────
+    // 12-01 加：切换场景时盖在常驻 Canvas 上的加载面板。面板脚本由用户编写，可以拖的引用：
+    //   Background（Image）：背景图，默认钟室 Loading_BellChamber（12-01 用户选定），备选旧桥 Loading_OldBridge，可由脚本换图
+    //   Bottom/ProgressBar/imgProgress（Image，Filled 水平）：进度，写 fillAmount（0～1）
+    //   Bottom/txtProgress：百分比；Bottom/txtTip：提示文字；Bottom/txtLoading：“正在加载”
+    //   Bottom/Spinner：转圈图标，由脚本旋转（加载时 timeScale 可能是 0，要用 unscaledDeltaTime），不需要可以删掉
+    // 内容放在锚在屏幕底部的 Bottom 里：提示锚左，进度文字和转圈锚右，进度条水平拉伸，屏幕比例变化时贴着底边和两侧。
+
+    // Bottom 区域上沿在 1920×1080 画面里的 y
+    private const float LoadingBottomTop = 880f;
+
+    private static GameObject BuildLoadingPanel()
+    {
+        GameObject root = NewPanelRoot("LoadingPanel");
+        Transform t = root.transform;
+
+        // 背景铺满屏幕，按原图比例裁切，不拉伸；同时挡住下面面板的点击
+        Sprite art = Art("Background/Loading_BellChamber");
+        Image bg = NewImage(t, "Background", art, Color.white);
+        bg.raycastTarget = true;
+        Stretch(bg.rectTransform);
+        if (art != null)
+        {
+            AspectRatioFitter fitter = bg.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = art.rect.width / art.rect.height;
+        }
+
+        // 底部渐变压暗：下沿约 92% 不透明，往上 460 像素减到 0（两张加载图下半部分都偏亮）
+        Image shade = NewImage(t, "BottomShade", Art("Background/BottomShade"), ShadeColor);
+        RectTransform sr = shade.rectTransform;
+        sr.anchorMin = new Vector2(0f, 0f);
+        sr.anchorMax = new Vector2(1f, 0f);
+        sr.pivot = new Vector2(0.5f, 0f);
+        sr.anchoredPosition = Vector2.zero;
+        sr.sizeDelta = new Vector2(0f, 460f);
+
+        RectTransform bottom = NewRect(t, "Bottom");
+        bottom.anchorMin = new Vector2(0f, 0f);
+        bottom.anchorMax = new Vector2(1f, 0f);
+        bottom.pivot = new Vector2(0.5f, 0f);
+        bottom.anchoredPosition = Vector2.zero;
+        bottom.sizeDelta = new Vector2(0f, 1080f - LoadingBottomTop);
+        Vector2 o = new Vector2(0f, LoadingBottomTop);
+
+        // 左侧：青色菱形 +“提示”+ 一句提示（最多两行）。默认文字是已实现的闪避无敌，由脚本换成其他提示
+        Image mark = NewImage(bottom, "TipMark", null, Cyan);
+        Place(mark.rectTransform, o, 152f, 891f, 12f, 12f);
+        mark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        TextMeshProUGUI tipTitle = NewText(bottom, "TipTitle", "提示", 26f, Gold, true, TextAlignmentOptions.Left);
+        Place(tipTitle.rectTransform, o, 176f, 880f, 200f, 34f);
+        TextMeshProUGUI tip = NewText(bottom, "txtTip", "冲刺闪避的过程中不会受到伤害，看准敌人出招的时机再闪开。", 28f, TextMain, false, TextAlignmentOptions.TopLeft);
+        tip.textWrappingMode = TextWrappingModes.Normal;
+        Place(tip.rectTransform, o, 150f, 922f, 1200f, 68f);
+
+        // 进度条：左距 150、右距 280，竖直中心 y = 1000。底下 2 像素的浅色细线，上面是带柔光的青色填充，两端金色小菱形
+        RectTransform bar = NewRect(bottom, "ProgressBar");
+        bar.anchorMin = new Vector2(0f, 1f);
+        bar.anchorMax = new Vector2(1f, 1f);
+        bar.pivot = new Vector2(0.5f, 0.5f);
+        bar.anchoredPosition = new Vector2((150f - 280f) / 2f, -(1000f - LoadingBottomTop));
+        bar.sizeDelta = new Vector2(-(150f + 280f), 16f);
+
+        Image track = NewImage(bar, "Track", null, BarTrack);
+        RectTransform tr = track.rectTransform;
+        tr.anchorMin = new Vector2(0f, 0.5f);
+        tr.anchorMax = new Vector2(1f, 0.5f);
+        tr.pivot = new Vector2(0.5f, 0.5f);
+        tr.anchoredPosition = Vector2.zero;
+        tr.sizeDelta = new Vector2(0f, 2f);
+
+        Image fill = NewImage(bar, "imgProgress", Art("Controls/Bar_Glow"), Cyan);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fill.fillAmount = 0f;
+        Stretch(fill.rectTransform);
+
+        foreach (bool right in new[] { false, true })
+        {
+            Image end = NewImage(bar, right ? "EndMarkRight" : "EndMarkLeft", null, Gold);
+            RectTransform er = end.rectTransform;
+            er.anchorMin = er.anchorMax = new Vector2(right ? 1f : 0f, 0.5f);
+            er.pivot = new Vector2(0.5f, 0.5f);
+            er.anchoredPosition = Vector2.zero;
+            er.sizeDelta = new Vector2(9f, 9f);
+            er.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        }
+
+        // 右侧：进度条右边的百分比（左对齐，数字变长往右伸），上方“正在加载”+ 转圈
+        TextMeshProUGUI progress = NewText(bottom, "txtProgress", "0%", 30f, Cyan, true, TextAlignmentOptions.Left);
+        PlaceFromRight(progress.rectTransform, new Vector2(0f, 0.5f), 1668f, 1000f, 120f, 40f);
+        Image spinner = NewImage(bottom, "Spinner", Art("Controls/Icon_Ring"), Cyan);
+        PlaceFromRight(spinner.rectTransform, new Vector2(0.5f, 0.5f), 1748f, 930f, 44f, 44f);
+        TextMeshProUGUI loading = NewText(bottom, "txtLoading", "正在加载", 26f, TextSoft, false, TextAlignmentOptions.Right);
+        PlaceFromRight(loading.rectTransform, new Vector2(1f, 0.5f), 1714f, 930f, 240f, 36f);
+        return root;
+    }
+
+    // ───────────────────────────── 死亡界面 ─────────────────────────────
+    // 12-01 加：玩家死亡、死亡动画播完后由 GameFlow 的 Dead 状态打开。面板脚本（DeathPanel）由用户编写，可以拖的引用：
+    //   Content/btnRetry（重新挑战，主操作）、Content/btnBackToTitle（返回标题）
+    //   Content/Banner/txtTitle、Content/txtMessage：标题和说明文字，可由脚本改
+    // 全屏遮罩同时挡住下面 GamePanel 的点击：死亡时光标是显示的，避免点到背包等按钮。内容整体居中。
+
+    private static GameObject BuildDeathPanel()
+    {
+        GameObject root = NewPanelRoot("DeathPanel");
+        NewMask(root.transform);
+
+        RectTransform content = NewRect(root.transform, "Content");
+        PlaceCentered(content, 480f, 340f, 960f, 360f);
+        Vector2 o = new Vector2(480f, 340f);
+
+        // 标题底板用 HUD 的提示条 Notify_Plate（1024×144，上下各有一道金色饰线，中间深色底约占 62% 高），按原图比例显示
+        Image banner = NewImage(content, "Banner", Art("HUD/Notify_Plate"), Color.white);
+        banner.preserveAspect = true;
+        Place(banner.rectTransform, o, 480f, 362f, 960f, 135f);
+        TextMeshProUGUI title = NewText(banner.transform, "txtTitle", "你倒下了", 56f, TextMain, true, TextAlignmentOptions.Center);
+        title.characterSpacing = 16f;
+        Stretch(title.rectTransform);
+
+        TextMeshProUGUI message = NewText(content, "txtMessage", "回到出生点重新挑战，或返回标题", 28f, TextSoft, false, TextAlignmentOptions.Center);
+        Place(message.rectTransform, o, 480f, 520f, 960f, 40f);
+
+        // 两个按钮左右排列，以屏幕中线对称；“重新挑战”是主操作，常态用发光底图、文字青色（和确认框的“确定”一致）
+        NewButton(content, o, "btnRetry", "重新挑战", 620f, 610f, 300f, 72f, 32f, true);
+        NewButton(content, o, "btnBackToTitle", "返回标题", 1000f, 610f, 300f, 72f, 32f, false);
+        return root;
+    }
+
+    // 锚在 Bottom 右上角：(x, cy) 是轴心在 1920×1080 画面上的位置，屏幕变宽时跟着右边走
+    private static void PlaceFromRight(RectTransform rt, Vector2 pivot, float x, float cy, float w, float h)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = pivot;
+        rt.anchoredPosition = new Vector2(x - 1920f, -(cy - LoadingBottomTop));
+        rt.sizeDelta = new Vector2(w, h);
+    }
+
+    // 预览用：进度设成 62%，可选换背景图；只改预览场景里的实例，不改预制件
+    private static void SetLoadingPreview(GameObject panel, string bgArt)
+    {
+        Transform bottom = panel.transform.Find("Bottom");
+        bottom.Find("ProgressBar/imgProgress").GetComponent<Image>().fillAmount = 0.62f;
+        bottom.Find("txtProgress").GetComponent<TMP_Text>().text = "62%";
+        if (bgArt == null)
+            return;
+        Sprite sprite = Art(bgArt);
+        Image bg = panel.transform.Find("Background").GetComponent<Image>();
+        bg.sprite = sprite;
+        if (sprite != null)
+            bg.GetComponent<AspectRatioFitter>().aspectRatio = sprite.rect.width / sprite.rect.height;
     }
 
     // ───────────────────────────── 组件 ─────────────────────────────
@@ -649,6 +842,7 @@ public static class MenuPanelSetup
         ImportLike("Controls/Slider_Track.png", frameRef, new Vector4(16f, 0f, 16f, 0f), false);
         ImportLike("Background/LeftShade.png", frameRef, Vector4.zero, false);
         ImportLike("Background/StartScreen_KeyArt.png", frameRef, Vector4.zero, true);
+        ImportLoadingSprites();
 
         // Key_Frame 导入时没写九宫格；Shift、Alt、Esc 和鼠标几个宽按键要横向拉伸，补上四边 60
         TextureImporter key = GetImporter(ArtDir + "HUD/Key_Frame.png");
@@ -657,6 +851,16 @@ public static class MenuPanelSetup
             key.spriteBorder = KeyBorder;
             key.SaveAndReimport();
         }
+    }
+
+    // 加载界面：两张背景是 Codex 生图 B4-3 v1、B4-4 v1 原样复制；BottomShade、Bar_Glow 由 Claude Code 用 Pillow 绘制
+    private static void ImportLoadingSprites()
+    {
+        TextureImporter frameRef = GetImporter(ArtDir + "Frames/Button_Normal.png");
+        ImportLike("Background/BottomShade.png", frameRef, Vector4.zero, false);
+        ImportLike("Controls/Bar_Glow.png", frameRef, Vector4.zero, false);
+        ImportLike("Background/Loading_OldBridge.png", frameRef, Vector4.zero, true);
+        ImportLike("Background/Loading_BellChamber.png", frameRef, Vector4.zero, true);
     }
 
     private static void ImportLike(string relPath, TextureImporter reference, Vector4 border, bool keyArt)
@@ -890,6 +1094,12 @@ public static class MenuPanelSetup
 
     public static void RenderPreviews(string dir, string gameBgPath)
     {
+        RenderPreviews(dir, gameBgPath, null);
+    }
+
+    // onlyPanel 不为空时只渲染这一个面板
+    public static void RenderPreviews(string dir, string gameBgPath, string onlyPanel)
+    {
         errorCount = 0;
         if (string.IsNullOrEmpty(dir))
         {
@@ -907,10 +1117,19 @@ public static class MenuPanelSetup
         List<string> report = new List<string>();
         foreach (string name in PanelNames)
         {
+            if (onlyPanel != null && name != onlyPanel)
+                continue;
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(UIDir + name + ".prefab");
             if (prefab == null)
             {
                 Error("预制件不存在，先生成：" + name);
+                continue;
+            }
+            // 加载界面自带全屏背景，不垫游戏画面；另出一张旧桥背景的版本对比
+            if (name == "LoadingPanel")
+            {
+                RenderOne(prefab, null, Path.Combine(dir, "LoadingPanel.png"), report, p => SetLoadingPreview(p, null));
+                RenderOne(prefab, null, Path.Combine(dir, "LoadingPanel_OldBridge.png"), report, p => SetLoadingPreview(p, "Background/Loading_OldBridge"));
                 continue;
             }
             RenderOne(prefab, name == "BeginPanel" ? null : gameBg, Path.Combine(dir, name + ".png"), report, null);
@@ -1028,7 +1247,7 @@ public static class MenuPanelSetup
         }
     }
 
-    private static readonly string[] ReportPrefixes = { "Window", "TitleBanner", "Logo", "Divider", "btn", "tgl", "dd", "sld", "Key", "Row", "txt" };
+    private static readonly string[] ReportPrefixes = { "Window", "TitleBanner", "Logo", "Divider", "btn", "tgl", "dd", "sld", "Key", "Row", "txt", "Tip", "ProgressBar", "Spinner", "Banner" };
 
     private static void ReportRects(Transform t, Camera cam, int height, List<string> report)
     {
@@ -1059,5 +1278,69 @@ public static class MenuPanelSetup
             path = t.name + "/" + path;
         }
         return path;
+    }
+
+    // ───────────────────────────── 请求文件 ─────────────────────────────
+    // 编辑器开着时不用切回 Unity：Claude Code 写 Temp/MenuUI.request，每秒检查一次，每行一条：
+    //   build <面板名>                       只生成这一个面板（已存在时不覆盖）
+    //   preview <面板名> <目录> [游戏画面底图]  只渲染这一个面板的预览（加载界面出默认钟室、备选旧桥两张）
+    // 目录和底图路径里不能有空格。运行中或正在编译时等下一次再处理。结果写到 Logs/MenuUI/result.txt
+
+    private const string RequestPath = "Temp/MenuUI.request";
+    private const string ResultDir = "Logs/MenuUI";
+    private static double nextPoll;
+
+    [InitializeOnLoadMethod]
+    private static void WatchRequests()
+    {
+        EditorApplication.update += () =>
+        {
+            if (EditorApplication.timeSinceStartup < nextPoll)
+                return;
+            nextPoll = EditorApplication.timeSinceStartup + 1.0;
+            if (File.Exists(RequestPath))
+                RunPending();
+        };
+    }
+
+    private static void RunPending()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+        string[] lines = File.ReadAllLines(RequestPath);
+        File.Delete(RequestPath);
+        List<string> result = new List<string>();
+        try
+        {
+            AssetDatabase.Refresh(); // 编辑器在后台时不会自动导入新复制的图片
+            foreach (string raw in lines)
+            {
+                string line = raw.Trim();
+                if (line.Length == 0)
+                    continue;
+                string[] parts = line.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (parts[0] == "build" && parts.Length == 2)
+                {
+                    BuildOne(parts[1]);
+                    result.Add(line + "：错误 " + errorCount + " 个");
+                }
+                else if (parts[0] == "preview" && (parts.Length == 3 || parts.Length == 4))
+                {
+                    RenderPreviews(parts[2], parts.Length == 4 ? parts[3] : null, parts[1]);
+                    result.Add(line + "：错误 " + errorCount + " 个");
+                }
+                else
+                {
+                    result.Add("不认识的请求：" + line);
+                }
+            }
+        }
+        catch (System.Exception error)
+        {
+            result.Add(error.ToString());
+            Debug.LogException(error);
+        }
+        Directory.CreateDirectory(ResultDir);
+        File.WriteAllLines(Path.Combine(ResultDir, "result.txt"), result);
     }
 }
