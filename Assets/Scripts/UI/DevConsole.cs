@@ -13,7 +13,7 @@ using UnityEngine.UI;
 public class DevConsole : MonoBehaviour
 {
     [SerializeField] private PlayerObject targetPlayer;
-    // 留空时从 Resources/DevConsole/DevConsoleFont 加载。
+    // 留空时从 Resources/Fonts/SourceHanSansCN-Medium SDF（思源黑体）加载；11-30 前用的是华文琥珀生成的 DevConsoleFont。
     [SerializeField] private TMP_FontAsset fontOverride;
 
     // ---- 布局常量（参考分辨率 1920×1080） ----
@@ -123,8 +123,15 @@ public class DevConsole : MonoBehaviour
 
     private void Awake()
     {
+        // 发布版不启用调试控制台：编辑器和 Development Build 里 Debug.isDebugBuild 为 true。
+        // 控制台挂在 Canvas 下单独的物体上，整个关掉即可；在 Awake 里关闭后 Start / Update 不会执行。
+        if (!Debug.isDebugBuild)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
         RemoveLegacyChildren();
-        font = fontOverride != null ? fontOverride : Resources.Load<TMP_FontAsset>("DevConsole/DevConsoleFont");
+        font = fontOverride != null ? fontOverride : Resources.Load<TMP_FontAsset>("Fonts/SourceHanSansCN-Medium SDF");
         if (font == null)
             font = TMP_Settings.defaultFontAsset;
         BuildUI();
