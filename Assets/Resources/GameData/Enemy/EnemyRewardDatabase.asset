@@ -21,3 +21,5 @@ MonoBehaviour:
     rewards:
     - itemId: 0
       count: 50
+  - EnemyId: 2
+    rewards: []

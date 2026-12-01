@@ -28,3 +28,22 @@ MonoBehaviour:
       count: 100
     - itemId: 2
       count: 5
+  - missionName: "\u6E05\u7406\u5343\u4EBA\u5F8B\u8005"
+    missionDescription: "\u5317\u4FA7\u573A\u5730\u6709\u4E24\u53EA\u5343\u4EBA\u5F8B\u8005\u5728\u5DE1\u903B\uFF0C\u51FB\u8D25\u5B83\u4EEC\u540E\u56DE\u53BB\u627E\u6F14\u793A\u5F15\u5BFC\u5458\u3002"
+    missionId: 1
+    stages:
+    - missionType: 0
+      targetCount: 2
+      targetId: 1
+    - missionType: 1
+      targetCount: 1
+      targetId: 2
+    itemRewards:
+    - itemId: 0
+      count: 100
+    - itemId: 1
+      count: 200
+    - itemId: 2
+      count: 3
+    - itemId: 4
+      count: 5

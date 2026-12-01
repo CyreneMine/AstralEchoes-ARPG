@@ -17,3 +17,6 @@ MonoBehaviour:
     displayName: "\u6D4B\u8BD5Npc"
     defaultDialogue: Test1_1
     missionIds: 00000000
+  - id: 2
+    displayName: "\u6F14\u793A\u5F15\u5BFC\u5458"
+    missionIds: 01000000

@@ -43,3 +43,18 @@ MonoBehaviour:
     atkCooldown: 2
     atkRange: 1.6
     type: 1
+  - id: 2
+    name: "\u8BAD\u7EC3\u6728\u6869"
+    initLv: 0
+    maxLv: 0
+    initExpPerLv: 0
+    atkPerLv: 0
+    defPerLv: 0
+    maxHpPerLv: 0
+    expPerLv: 0
+    atk: 0
+    def: 0
+    maxHp: 300
+    atkCooldown: 2
+    atkRange: 1.6
+    type: 1
