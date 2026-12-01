@@ -6,6 +6,8 @@
 /[Uu]ser[Ss]ettings/
 /[Bb]uild/
 /[Bb]uilds/
+# Windows 构建输出目录（2026-11-29 首次构建时放在工程内）
+/[Dd]esk/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 
