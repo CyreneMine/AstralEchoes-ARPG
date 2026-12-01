@@ -120,6 +120,7 @@ public class DialoguePanel : BasePanel
     }
     public void EndDialogue()
     {
+        canOnClick = false;
         if (accept)
         {
             MissionMgr.Instance.AcceptMission(currentMissionId);

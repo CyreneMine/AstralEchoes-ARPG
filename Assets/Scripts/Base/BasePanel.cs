@@ -26,7 +26,6 @@ public abstract class BasePanel : MonoBehaviour
         UpdateDoSomething();
         if (isShow && canvasGroup.alpha < 1)
         {
-            canvasGroup.interactable = false;
             canvasGroup.alpha += fadeSpeed * Time.unscaledDeltaTime;
             if (canvasGroup.alpha >= 1)
             {
@@ -35,7 +34,6 @@ public abstract class BasePanel : MonoBehaviour
             }
         }else if (!isShow && canvasGroup.alpha > 0)
         {
-            canvasGroup.interactable = false;
             canvasGroup.alpha -= fadeSpeed * Time.unscaledDeltaTime;
             if (canvasGroup.alpha <= 0)
             {
@@ -46,17 +44,23 @@ public abstract class BasePanel : MonoBehaviour
         }
     }
 
+    public void SetNotInteractable()
+    {
+        canvasGroup.interactable = false;
+    }
     public virtual void UpdateDoSomething()
     {
         
     }
     public virtual void ShowMe()
     {
+        canvasGroup.interactable = false;
         canvasGroup.alpha = 0;
         isShow = true;
     }
     public virtual void HideMe(UnityAction callback = null)
     {
+        canvasGroup.interactable = false;
         canvasGroup.alpha = 1;
         this.callback = callback;
         isShow = false;
