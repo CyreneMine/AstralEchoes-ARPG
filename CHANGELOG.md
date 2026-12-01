@@ -2,8 +2,19 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-11-30
+
+- **开始界面与场景切换（#17，进行中）**（`db936a2`、`8f24caa`）：用户编写。开始场景 BeginScene 和 `BeginPanel`：「继续游戏」进入演示场景、「练习」进入练习场，加载完显示 HUD 并锁定光标；`BasePanel` 显示、隐藏时关闭交互；`Main` 先显示开始界面；对话结束时关闭点击。新游戏和设置按钮待写，没有测试记录。
+- **场景物件模型与白模替换（模型为本地素材）**（`4df727b`、`1b10286`）：Codex 用 Blender 脚本建模并烘焙贴图；Claude Code 写建模说明、审查两轮，导入 12 个模型（URP 材质、共用发光材质、带碰撞体的预制件）。用户先手动换了一根石柱，其余白模由替换工具换掉，两个场景的 NavMesh 重新烘焙，关键路径前后都能走通。未进 Play Mode。[记录 66](Docs/Development/records/66-environment-models-import-and-swap.md)
+- **界面字体换成思源黑体**（`29a2b2a`、`b5dcaff`）：用户决定，Claude Code 完成。华文琥珀随 Office 附带，不能随游戏发布；换成思源黑体的动态 TMP 字体，替换 79 处引用，按字面调整行高，解决了截断模式文字整行消失的问题。Play Mode 未回归。[记录 65](Docs/Development/records/65-ui-font-source-han-sans.md)
+- **演示场景与练习场**（`83324d1`、`e98c6d9`、`1b10286`）：用户提出要求，Claude Code 搭建。`DemoSceneBuilder` 以 GMScene 为模板生成两个场景；只改配置和对白文件，新增演示任务 1、NPC 2 和训练木桩（2 号敌人）。Play Mode 自动检查 33/33（白模版本），没有真人试玩。[记录 64](Docs/Development/records/64-demo-and-practice-scenes.md)
+- **UI 切图导入（本地素材）**：Claude Code 把 Codex 生成的 UI 素材处理成 69 张切图、图标、Logo 和伤害数字，导入 `ArtRes/UI`，九宫格 Border 写进 `.meta`。[记录 53 补充](Docs/Development/records/53-ai-generated-assets-and-item-config.md)
+- **菜单界面布局（本地预制件，不入库）**（工具 `7dbc4f6`）：Claude Code 完成，任务说明、命名确认和设置面板改名由用户决定。生成开始界面、ESC 菜单、操作说明、设置、确认框五个预制件（`BeginPanel`、`PausePanel`、`ControlsPanel`、`SettingPanel`、`ConfirmPanel`），只有布局、没有挂脚本；补画了开关、滑条、下拉箭头、鼠标和两个分页图标。遮罩按 Linear 色彩空间重新换算了不透明度，切图透明边做了补偿。编辑器批处理预览和效果图对比，位置偏差不超过 4 像素；面板脚本、场景切换（#17）和统一暂停（#23）由用户编写，Play Mode 待回归。[记录 63](Docs/Development/records/63-menu-panels-layout.md)
+- **界面换皮（本地预制件，不入库）**（工具 `7526c3e`）：Claude Code 完成，玩家血条由用户先试做并确定尺寸和颜色。AI 生成的切图接入 11 个面板预制件，包括换图过渡的按钮、窗口、格子、对话框和名牌、关闭按钮、分隔线、背包图标，文字改为浅色。HUD 的任务、背包按钮按用户的反馈改成方格底加青色系统图标。玩家血条用金边框，修正了压暗的框色、不对称的边距和数字对比度；普通敌人改用新画的细长血条，世界里的宽度从约 3 米缩到 1.2 米。改前的预制件备份在 `Backups/UIReskin_before_20261130/`。已用编辑器批处理截图核对，并比对确认用户脚本引用未变；Play Mode 待回归。[记录 62](Docs/Development/records/62-ui-reskin-with-ai-frames.md)
+
 ## 2026-11-29
 
+- **首次构建与发布版关闭控制台**（`3d5a7c2`、`b5dcaff`、`4650c6b`）：用户完成 Windows 构建并试玩，编辑器日志显示构建成功；Claude Code 让调试控制台在发布版中不启用，并忽略工程内的构建目录 `Desk/`；构建时 Unity 改写的 URP 设置单独提交。记录 61 的改动之后，自动检查重跑 148/148。发布版关闭控制台要等下次构建确认。[记录 61 补充](Docs/Development/records/61-hit-reaction-and-dodge-invincibility.md)
 - **受击硬直、闪避无敌与动作打断（#46）**（`2e94dcb`、`beaf80d`、`db5bb90`）：用户完成，Claude Code 讲解和审查。整段冲刺无敌；生命组件新增 `OnHurt`，玩家硬直 1 秒（硬直中再挨打只扣血，可用冲刺脱身），怪物硬直 0.8 秒（每次挨打重新硬直，之后回返回状态）；打断的出招清掉标记、命中事件先检查；敌人新增死亡动作和只挨打的木桩开关。用户实测通过（当次聊天报告），控制台自动检查未重跑。顺带改正记录 58 和 STATUS 里千人律者命中半径的错误（实际 1.6）。小怪不打断玩家攻击另开 #47。[记录 61](Docs/Development/records/61-hit-reaction-and-dodge-invincibility.md)
 - **冲刺接跑步（#46 第一项）**（`81e4a53`、`8434d45`）：用户完成，Claude Code 分析和审查。冲刺动作上 `MoveWeight` 全程为 0，冲刺结束后到动画回待机之前角色会停住；改为移动不再乘 `MoveWeight`（参数删除），冲刺回 Blend Tree 加 `Velocity > 0.1` 的过渡，进入冲刺的过渡从 0.25 秒缩短到 0.05 秒。同时删除 `PlayerObject` 和移动状态里不再使用的字段。用户实测冲刺直接接跑步、连续冲刺正常（当次聊天报告）。[记录 60](Docs/Development/records/60-dash-to-run-without-moveweight.md)
 - **玩家改为状态模式的状态机（#45 第一步）**（`1edd0d6`）：用户完成，Claude Code 讲解和审查。新增 `PlayerController`（状态机、移动参数、统一读输入、每帧一次 `Move`）和移动、闪避、攻击、死亡四个状态，`PlayerObject` 只保留属性、等级与 Buff。冲刺改为按 0.2 秒计时结束，冲刺速度带入移动状态后平滑降速（用户决定）；攻击在 `AttackEnd` 之后可以接下一段或闪避，回到 Blend Tree 时切回移动；光标模式不出刀改在读输入时判断；死亡、复活由 `OnPlayerStateChange` 切换状态，死亡时清零速度。用户实测 #45 验收全部通过（当次聊天报告）。冲刺后顿一下留到 #46。[记录 59](Docs/Development/records/59-player-fsm-state-pattern.md)

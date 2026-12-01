@@ -77,6 +77,11 @@
 | [59](records/59-player-fsm-state-pattern.md) | 11-29 | 玩家改为状态模式：拆出控制组件、转换动作、冲刺用计时代替动画事件并保留冲刺速度、攻击的取消窗口与退出判断、Animator 合并为一层、控制台适配 | #45 验收用户实测全部通过，控制台自动检查 148/148；冲刺后顿一下、受击和闪避无敌见 #46 |
 | [60](records/60-dash-to-run-without-moveweight.md) | 11-29 | 冲刺接跑步：冲刺后停顿的原因（MoveWeight 曲线为 0、进入冲刺的过渡比冲刺还长）、去掉 MoveWeight 改用 Velocity 条件 | 用户实测冲刺直接接跑步、连续冲刺正常；冲刺收尾按攻击的延迟留在 #46 |
 | [61](records/61-hit-reaction-and-dodge-invincibility.md) | 11-29 | 受击硬直与闪避无敌：OnHurt 事件、玩家和怪物的重复受击规则、打断动作时的清理、无敌和极限闪避判定的区别 | 用户实测通过；硬直中再挨打未测，控制台自动检查未重跑；移动取消窗口等留在 #46，精英打断见 #47 |
+| [62](records/62-ui-reskin-with-ai-frames.md) | 11-30 | 界面换皮：AI 生成切图接入 11 个面板预制件，玩家 HUD 血条与敌人头顶血条分开，换皮工具与截图核对 | 编辑器批处理截图核对、引用比对；Play Mode 未回归 |
+| [63](records/63-menu-panels-layout.md) | 11-30 | 菜单界面布局：开始界面、ESC 菜单、操作说明、设置、确认框五个预制件（只有布局，未挂脚本），补画控件和图标，Linear 色彩空间下的遮罩不透明度，预览与效果图对比 | 编辑器批处理预览，与效果图偏差不超过 4 像素；未挂脚本、未进 Play Mode；控制台 Esc 冲突待办 |
+| [64](records/64-demo-and-practice-scenes.md) | 11-30 | 演示场景与练习场：编辑器工具生成白模场景，演示任务 1、NPC 2、训练木桩只改配置，NPC 编号避开敌人编号的原因 | Play Mode 自动检查 33/33（白模版本）；没有真人试玩 |
+| [65](records/65-ui-font-source-han-sans.md) | 11-30 | 界面字体换成思源黑体：华文琥珀的授权边界、动态 TMP 字体、行高变大导致截断文字消失 | 编辑器替换 79 处、文字都放得下；Play Mode 未回归 |
+| [66](records/66-environment-models-import-and-swap.md) | 11-30 | 场景物件模型：脚本建模还是 MCP、两轮审查与贴图烘焙、导入工具、用户手动替换一次、白模批量替换与 NavMesh 重烘 | 编辑器核对尺寸和路径，前后截图；未进 Play Mode |
 
 ## 本机 Git 配置
 

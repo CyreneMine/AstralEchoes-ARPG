@@ -87,3 +87,12 @@
 - 可以说明的设计取舍：受击由生命组件发事件、订阅方决定是否硬直；玩家和怪物用不同的重复受击规则；打断动作时代码状态与动画事件的清理；无敌帧与"靠位移躲开"的区别对极限闪避判定的影响。
 - 代码：`Assets/Scripts/Object/Common/CharacterHealth.cs`、`Object/Player/`、`Object/Enemy/`；动画状态机：`Assets/Resources/Animator/Cyrene.controller`、`Animator/Enemy/EnemyAnimator.controller`。
 - 受击和死亡动作是本地素材，不入库，见 [ASSET_RESTORE](../../ASSET_RESTORE.md)。
+
+## 补充（2026-11-29 晚，12-01 提交时补记）：自动检查重跑、首次构建与发布版关闭控制台
+
+- **自动检查**：用户在本记录的改动之后重跑了控制台自动检查，148/148 通过（当次聊天报告）。上文"控制台自动检查未重跑"一条由此补上。
+- **首次 Windows 构建**：用户完成构建并试玩，报告"没发现什么问题"（当次聊天）。Claude Code 查编辑器日志，有 `Build completed with a result of 'Succeeded'`（20:46:48 开始，约 2 分钟）。构建输出在工程内的 `Desk/`，约 191 MB。构建时 Unity 自动改写了 URP 渲染管线资源、URP 全局设置和 `ProjectSettings`（着色器变体预筛选等），单独提交（`4650c6b`）。
+- **Claude Code 的建议与修改**：
+  - 构建出来的游戏里有调试控制台的按钮，按 F1 也能打开。常见做法是调试工具只在编辑器和 Development Build 里启用。控制台由 Claude Code 维护，在 `DevConsole.Awake` 开头判断 `Debug.isDebugBuild`，为假时关掉控制台自己的物体（`b5dcaff`）。编辑器里用法不变；想在构建版里调试，勾上 Development Build 打包即可。
+  - `Desk/` 不在 `.gitignore` 里，加上 `/[Dd]esk/`，避免误传构建文件（`3d5a7c2`）。
+- **未验证**：改完之后没有重新构建，"发布版里不出现控制台"还要下次构建时确认（本次推送时开 Issue）。
