@@ -93,8 +93,9 @@ public static class BuffPanelSetup
 
     private static void LoadFont()
     {
-        font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/DevConsole/DevConsoleFont.asset");
-        if (font == null) font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/ArtRes/Font/STHUPO SDF 1.asset");
+        // 11-30 起界面统一用思源黑体（FontSwapTool 生成），没有时退回 TMP 默认字体
+        font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontSwapTool.MainFontPath);
+        if (font == null) font = TMP_Settings.defaultFontAsset;
         if (font == null) throw new InvalidOperationException("没有找到工程已有的中文字体。");
     }
 
