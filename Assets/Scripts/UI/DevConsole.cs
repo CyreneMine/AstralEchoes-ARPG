@@ -147,8 +147,6 @@ public class DevConsole : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
             Toggle();
-        else if (keyboard != null && isOpen && keyboard.escapeKey.wasPressedThisFrame)
-            Close();
 
         // 控制台打开期间松开 Alt 会退出光标模式，这里重新进入，保证光标可用、镜头保持锁定。
         if (isOpen && !PlayerMgr.Instance.CurrentIsCursor)
@@ -1288,7 +1286,7 @@ public class DevConsole : MonoBehaviour
 
         Box(w, "AccentLine", 0, 0, WindowWidth, 4, AccentBright);
         Label(w, "Title", "管理员控制台", 24, 14, 220, 36, 27, Color.white);
-        Label(w, "Subtitle", "F1 开关 · Esc 关闭 · 只用于验证玩法接口", 250, 22, 560, 26, 16, Muted);
+        Label(w, "Subtitle", "F1 开关 · 只用于验证玩法接口", 250, 22, 560, 26, 16, Muted);
         Button(w, "CloseButton", "×", WindowWidth - 58, 12, 40, 38, new Color(0.22f, 0.27f, 0.35f), Close);
 
         Box(w, "StatusBackground", 16, 64, WindowWidth - 32, 66, PanelColor);
