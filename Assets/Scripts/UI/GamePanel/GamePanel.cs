@@ -47,7 +47,7 @@ public class GamePanel : BasePanel
     public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
-        PlayerMgr.Instance.inputActions.Enable();
+        PlayerMgr.Instance.OpenInput();
     }
 
     private void OnEnable()

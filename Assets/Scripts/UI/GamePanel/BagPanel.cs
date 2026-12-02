@@ -16,7 +16,6 @@ public class BagPanel : BasePanel
     private Dictionary<int, BagSlot> bagDataDic = new Dictionary<int, BagSlot>();
     public override void Init()
     {
-        PlayerMgr.Instance.ShowCursor(true);
         btnClose.onClick.AddListener(() =>
         {
             UIManager.Instance.HidePanel<BagPanel>();
@@ -82,10 +81,6 @@ public class BagPanel : BasePanel
 
     public override void HideMe(UnityAction callback = null)
     {
-        callback += () =>
-        {
-            PlayerMgr.Instance.ShowCursor(false);
-        };
         base.HideMe(callback);
         UIManager.Instance.ShowPanel<GamePanel>();
     }
