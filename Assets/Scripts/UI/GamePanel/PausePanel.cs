@@ -13,15 +13,22 @@ public class PausePanel : BasePanel
         {
             UIManager.Instance.HidePanel<PausePanel>();
         });
-        btnControls.onClick.AddListener(() => { });
+        btnControls.onClick.AddListener(() =>
+        {
+            UIManager.Instance.ShowPanel<ControlsPanel>();
+        });
         btnSetting.onClick.AddListener(() =>
         {
             UIManager.Instance.ShowPanel<SettingPanel>(); 
         });
         btnBackToTitle.onClick.AddListener(() =>
         {
-            GameFlowMgr.Instance.BackToTitle();
-            UIManager.Instance.HidePanel<PausePanel>();
+            ConfirmPanel panel = UIManager.Instance.ShowPanel<ConfirmPanel>();
+            panel.Init("是否返回标题，这会导致未保存数据丢失！", () =>
+            {
+                UIManager.Instance.HidePanel<PausePanel>(false);
+                GameFlowMgr.Instance.BackToTitle();
+            });
         });
         btnCloseGame.onClick.AddListener(() => { Application.Quit(); });
     }

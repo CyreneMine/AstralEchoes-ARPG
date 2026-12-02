@@ -9,6 +9,12 @@ public class PlayerItemMgr :BaseManager<PlayerItemMgr>
     {
         saveData = JsonMgr.Instance.LoadData<PlayerItemSaveData>($"PlayerItemSaveData"+PlayerMgr.Instance.currentPlayerId);
     }
+
+    public void ResetData()
+    {
+        saveData = new PlayerItemSaveData();
+        Save();
+    }
     public int GetItemCount(int itemID)
     {
         int count = 0;

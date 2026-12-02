@@ -10,6 +10,11 @@ public class MissionMgr:BaseManager<MissionMgr>
         playerMissionProgress = JsonMgr.Instance.LoadData<MissionProgressData>("MissionData");
     }
 
+    public void ResetData()
+    {
+        playerMissionProgress = new MissionProgressData();
+        JsonMgr.Instance.SaveData(playerMissionProgress,"MissionData");
+    }
     public int GetStageIndex(int missionId)
     {
         foreach (MissionSaveData data in playerMissionProgress.missions)

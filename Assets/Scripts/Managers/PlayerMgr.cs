@@ -32,7 +32,12 @@ public class PlayerMgr :BaseManager<PlayerMgr>
             saveData.level = ConfigMgr.Instance.GetCharacterData(CharacterConfig.CharacterType.Player, currentPlayerId).initLv;
         }
     }
-    
+
+    public void ResetData()
+    {
+        saveData = new PlayerSaveData();
+        SavePlayerData();
+    }
     /// <summary>
     /// 在玩家等级变化时调用
     /// </summary>

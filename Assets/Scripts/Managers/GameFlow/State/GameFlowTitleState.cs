@@ -14,7 +14,8 @@ public class GameFlowTitleState : GameFlowState
 
     public override void Update()
     {
-        
+        if (PlayerMgr.Instance.inputActions.UI.Cancel.WasPressedThisFrame())
+            UIManager.Instance.CloseTopPopup();
     }
 
     public override void Exit()

@@ -112,6 +112,7 @@ public class BuffMgr : BaseManager<BuffMgr>
         buffConfigs = new List<BuffConfig>(ConfigMgr.Instance.GetBuffConfigs());
         remainingBuffs = new List<BuffConfig>(buffConfigs);
         onChoiceCountChange?.Invoke(choiceCount);
-        PlayerMgr.Instance.player.ClearBuff();
+        if (PlayerMgr.Instance.player != null)
+            PlayerMgr.Instance.player.ClearBuff();
     }
 }
