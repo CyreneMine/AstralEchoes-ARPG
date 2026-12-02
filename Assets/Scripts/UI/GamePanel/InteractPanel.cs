@@ -57,7 +57,7 @@ public class InteractPanel : BasePanel
         otherObj.GetComponent<TestDialogue>().ReStartOverlap();
     }
 
-    public override void ShowMe()
+    public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
     }

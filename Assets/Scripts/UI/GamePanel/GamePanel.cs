@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -56,7 +57,7 @@ public class GamePanel : BasePanel
     {
         UIManager.Instance.HidePanel<InteractPanel>(false);
     }
-    public override void ShowMe()
+    public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
         PlayerMgr.Instance.inputActions.Enable();

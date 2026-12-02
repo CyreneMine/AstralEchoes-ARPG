@@ -48,7 +48,7 @@ public class DialoguePanel : BasePanel
             NextDialogue();
         }
     }
-    public override void ShowMe()
+    public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
         PlayerMgr.Instance.CloseInput();

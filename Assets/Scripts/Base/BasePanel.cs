@@ -33,6 +33,7 @@ public abstract class BasePanel : MonoBehaviour
             {
                 canvasGroup.interactable = true;
                 canvasGroup.alpha = 1;
+                callback?.Invoke();
             }
         }else if (!isShow && canvasGroup.alpha > 0)
         {
@@ -54,10 +55,11 @@ public abstract class BasePanel : MonoBehaviour
     {
         
     }
-    public virtual void ShowMe()
+    public virtual void ShowMe(UnityAction callback = null)
     {
         canvasGroup.interactable = false;
         canvasGroup.alpha = 0;
+        this.callback = callback;
         isShow = true;
     }
     public virtual void HideMe(UnityAction callback = null)

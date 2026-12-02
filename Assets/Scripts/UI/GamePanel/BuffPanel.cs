@@ -32,7 +32,7 @@ public class BuffPanel :BasePanel
         });
     }
 
-    public override void ShowMe()
+    public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
         UIManager.Instance.HidePanel<GamePanel>();

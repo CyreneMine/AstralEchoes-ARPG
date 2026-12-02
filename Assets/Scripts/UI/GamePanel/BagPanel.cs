@@ -74,7 +74,7 @@ public class BagPanel : BasePanel
         PlayerItemMgr.Instance.OnItemCountChanged -= OnItemCountChanged;
     }
     
-    public override void ShowMe()
+    public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
         UIManager.Instance.HidePanel<GamePanel>();

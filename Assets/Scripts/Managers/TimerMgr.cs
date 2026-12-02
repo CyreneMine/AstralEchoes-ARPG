@@ -18,7 +18,10 @@ public class TimerMgr:BaseManager<TimerMgr>
         {
             foreach (KeyValuePair<int, TimeData> timer in timers)
             {
-                timer.Value.remaining -= Time.deltaTime;
+                if (timer.Value.isReal)
+                    timer.Value.remaining -= Time.unscaledDeltaTime;
+                else
+                    timer.Value.remaining -= Time.deltaTime;
                 if (timer.Value.remaining <= 0)
                 {
                     removeList.Add(timer.Key);
@@ -42,9 +45,9 @@ public class TimerMgr:BaseManager<TimerMgr>
     /// <param name="remaining"></param>
     /// <param name="action"></param>
     /// <returns></returns>
-    public int AddTimer(float remaining, UnityAction action)
+    public int AddTimer(float remaining, UnityAction action,bool isReal = false)
     {
-        var timeData = new TimeData(remaining, action);
+        var timeData = new TimeData(remaining, action,isReal);
         timers.Add(index, timeData);
         return index++;
     }
@@ -66,11 +69,13 @@ public class TimerMgr:BaseManager<TimerMgr>
 }
 public class TimeData
 {
-    public TimeData(float remaining, UnityAction action)
+    public TimeData(float remaining, UnityAction action,bool isReal = false)
     {
         this.remaining = remaining;
         this.action = action;
+        this.isReal = isReal;
     }
     public float remaining;//剩余时间
     public UnityAction action;
+    public bool isReal;
 }

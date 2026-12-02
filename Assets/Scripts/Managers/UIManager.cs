@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class UIManager:BaseManager<UIManager>
 {
@@ -35,7 +36,7 @@ public class UIManager:BaseManager<UIManager>
     }
     private Dictionary<string, BasePanel> panels = new Dictionary<string, BasePanel>();
     
-    public T ShowPanel<T>() where T : BasePanel
+    public T ShowPanel<T>(UnityAction callback = null) where T : BasePanel
     {
         string name = typeof(T).Name;
         if (panels.ContainsKey(name))
@@ -46,7 +47,7 @@ public class UIManager:BaseManager<UIManager>
         panel.transform.SetParent(canvas,false);
         T panelScript = panel.GetComponent<T>();
         panels.Add(name,panelScript);
-        panelScript.ShowMe();
+        panelScript.ShowMe(callback);
         if (panelScript.PauseGame)
             GameFlowMgr.Instance.RequestPause();
         if (panelScript.IsPopup)
