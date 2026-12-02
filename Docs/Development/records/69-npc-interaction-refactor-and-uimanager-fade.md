@@ -57,3 +57,7 @@
 
 - 可说明：交互检测从每帧 `Physics.OverlapSphere` 轮询演进为物理 Trigger 事件 + `DialogueMgr.onDialogueEnd` 观察者通知（同时解决每帧 GC、多 NPC 互相覆盖和切场景残留）；`UIManager` 面板异步淡出期间的字典生命周期竞态（#27）及通过“先移出字典 + 局部变量闭包捕获旧实例”根治的工程实践。
 - 代码：`Assets/Scripts/Object/NPC/TestDialogue.cs`、`Assets/Scripts/UI/GamePanel/InteractPanel.cs`、`Assets/Scripts/Managers/DialogueMgr.cs`、`Assets/Scripts/Managers/UIManager.cs`、`Assets/Scripts/UI/DevConsole.cs`。
+
+## 补充（2026-12-02 实测闭单）
+
+- 用户于 2026-12-02 当次聊天中在 Play Mode 完成复测并确认全部通过（含狂按 F + 左键重开 `InteractPanel`、切场景无残留、控制台不抢 Esc、三场景玩家去重后运行正常）。已关闭 #63、#54、#34、#27、#52。
