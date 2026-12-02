@@ -14,6 +14,7 @@ public class GameFlowLoadingState:GameFlowState
     private LoadingPanel loadingPanel;
     public override void Enter()
     {
+        UIManager.Instance.HidePanel<GamePanel>();
         owner.ResetPause();
         displayProgress = 0;
         timer = 0;

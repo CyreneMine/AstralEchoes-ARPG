@@ -66,7 +66,16 @@ public class GameFlowMgr : BaseManager<GameFlowMgr>
     }
     public void Retry()
     {
-        PlayerMgr.Instance.player.transform.position = spawnPos;
+        if (stateMachine.CurrentState != gameFlowDeadState)
+            return;
+        UIManager.Instance.ShowPanel<BlackPanel>(() =>
+        {
+            PlayerMgr.Instance.player.GetComponent<CharacterController>().enabled = false;
+            PlayerMgr.Instance.player.transform.position = spawnPos;
+            PlayerMgr.Instance.player.GetComponent<CharacterController>().enabled = true;
+            PlayerMgr.Instance.player.Health.Respawn();
+        });
+        ChangeState(gameFlowPlayingState);
     }
 
     public void BackToTitle()

@@ -4,7 +4,6 @@ public class PlayerObject : CharacterObject
 {
     protected new PlayerHealth health => base.health as PlayerHealth;
     public new PlayerHealth Health => health;
-
     protected override void Awake()
     {
         base.Awake();

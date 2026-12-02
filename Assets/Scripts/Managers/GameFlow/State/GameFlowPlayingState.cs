@@ -1,4 +1,5 @@
-﻿using UnityEngine.InputSystem;
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameFlowPlayingState : GameFlowState
@@ -9,9 +10,11 @@ public class GameFlowPlayingState : GameFlowState
 
     public override void Enter()
     {
+        Time.timeScale = 1;
         PlayerMgr.Instance.ShowCursor(false);
         PlayerMgr.Instance.OpenInput();
         UIManager.Instance.ShowPanel<GamePanel>();
+        PlayerMgr.Instance.OnPlayerStateChange += OnPlayerDead;
     }
 
     public override void Update()
@@ -29,8 +32,15 @@ public class GameFlowPlayingState : GameFlowState
         }
     }
 
+    public void OnPlayerDead(bool isDead)
+    {
+        if (isDead)
+        {
+            owner.ChangeState(owner.GameFlowDeadState);
+        }
+    }
     public override void Exit()
     {
-        UIManager.Instance.HidePanel<GamePanel>();
+        PlayerMgr.Instance.OnPlayerStateChange -= OnPlayerDead;
     }
 }
