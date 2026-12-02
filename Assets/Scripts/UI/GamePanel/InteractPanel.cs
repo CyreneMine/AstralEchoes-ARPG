@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,7 +8,7 @@ using UnityEngine.UI;
 public class InteractPanel : BasePanel
 {
     public Button[] buttonObjs;
-    public GameObject otherObj;
+    public GameObject owner;
 
     protected override void Update()
     {
@@ -21,9 +22,9 @@ public class InteractPanel : BasePanel
         }
     }
 
-    public void SetOtherObj(GameObject obj)
+    public void SetOwner(GameObject obj)
     {
-        otherObj = obj;
+        owner = obj;
     }
     public override void Init()
     {
@@ -47,23 +48,16 @@ public class InteractPanel : BasePanel
     }
     public void ClickDialogue()
     {
+        if (owner == null)
+            return;
         PlayerMgr.Instance.ShowCursor(true);
         //如果触发按钮显示 必定存在GamePanel
-        if (otherObj.GetComponent<TestDialogue>() !=null)
+        TestDialogue dialogue = owner.GetComponent<TestDialogue>();
+        owner = null;
+        if (dialogue !=null)
         {
-            otherObj.GetComponent<TestDialogue>().StartDialogue();
+            dialogue.StartDialogue();
         }
-        UIManager.Instance.GetPanel<GamePanel>().CloseInteractPanel();
-        otherObj.GetComponent<TestDialogue>().ReStartOverlap();
-    }
-
-    public override void ShowMe(UnityAction callback = null)
-    {
-        base.ShowMe();
-    }
-
-    public override void HideMe(UnityAction callback = null)
-    {
-        base.HideMe(callback);
+        UIManager.Instance.HidePanel<InteractPanel>();
     }
 }

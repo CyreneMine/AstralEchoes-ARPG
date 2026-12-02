@@ -127,6 +127,7 @@ public class DialoguePanel : BasePanel
         }
         UIManager.Instance.HidePanel<DialoguePanel>();
         UIManager.Instance.HidePanel<OptionsPanel>();
+        DialogueMgr.Instance.OnDialogueEnd();
     }
 
     public void MakeChoice()

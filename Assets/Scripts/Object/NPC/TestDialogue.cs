@@ -1,44 +1,64 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class TestDialogue : MonoBehaviour
 {
     private InteractPanel interactPanel;
-    private bool canOverlap = true;
+    // private bool canOverlap = true;
     private NpcData npcData;
     [SerializeField] private int npcId; 
     [SerializeField] private int currenMissionId;
+    [SerializeField]private BoxCollider boxCollider;
+    private Collider currentCollider;
     void Start()
     {
+        if (boxCollider == null)
+        {
+            boxCollider = gameObject.AddComponent<BoxCollider>();
+            boxCollider.isTrigger = true;
+            boxCollider.size = new Vector3(3f, 2f, 3f);
+        }
         //预热面板 避免卡顿
         UIManager.Instance.ShowPanel<InteractPanel>();
         UIManager.Instance.HidePanel<InteractPanel>();
         npcData = ConfigMgr.Instance.GetNpcConfig(npcId);
     }
-    
-    void Update()
+    public void ReCheckTrigger()
     {
-        if (UIManager.Instance.GetPanel<DialoguePanel>() != null)
+        if (currentCollider != null)
+            UIManager.Instance.ShowPanel<InteractPanel>().SetOwner(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        DialogueMgr.Instance.onDialogueEnd += ReCheckTrigger;
+    }
+
+    private void OnDisable()
+    {
+        DialogueMgr.Instance.onDialogueEnd -= ReCheckTrigger;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!other.CompareTag("Player")||other.gameObject.layer != LayerMask.NameToLayer("Player"))
             return;
-        Collider[] colliders = Physics.OverlapSphere(transform.position, 5f,
-            1 << LayerMask.NameToLayer("Player"));
-        // 持续检查距离，离开范围时关闭提示并允许下次重新显示。
-        if (colliders == null || colliders.Length == 0)
-        {
-            if (UIManager.Instance.GetPanel<InteractPanel>() != null)
-                UIManager.Instance.GetPanel<GamePanel>().CloseInteractPanel();
-            ReStartOverlap();
+        currentCollider = other;
+        UIManager.Instance.ShowPanel<InteractPanel>().SetOwner(gameObject);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (!other.CompareTag("Player")||other.gameObject.layer != LayerMask.NameToLayer("Player")||other != currentCollider)
             return;
-        }
-        // 只限制重复打开提示，不停止上面的距离检测。
-        if (!canOverlap)
-            return;
-        UIManager.Instance.GetPanel<GamePanel>().OpenInteractPanel();
-        interactPanel = UIManager.Instance.GetPanel<InteractPanel>();
-        if (interactPanel == null)
-            return;
-        interactPanel.SetOtherObj(gameObject);
-        canOverlap = false;
+        UIManager.Instance.HidePanel<InteractPanel>();
+        currentCollider = null;
+    }
+    private void OnDestroy()
+    {
+        if (currentCollider != null)
+            UIManager.Instance.HidePanel<InteractPanel>(false);
     }
     public void StartDialogue()
     {
@@ -47,8 +67,5 @@ public class TestDialogue : MonoBehaviour
         string path = $"Npc/{npcId}/Mission_{npcData.missionIds[currenMissionId]}_Accept";
         DialogueMgr.Instance.StartDialogue(path,npcData.missionIds[currenMissionId],npcId);
     }
-    public void ReStartOverlap()
-    {
-        canOverlap = true;
-    }
+
 }

@@ -63,20 +63,21 @@ public class UIManager:BaseManager<UIManager>
     {
         if (panels.ContainsKey(name))
         {
+            BasePanel panel = panels[name];
+            panels.Remove(name);
             if (isFade)
             {
-                panels[name].HideMe(() =>
+                panel.HideMe(() =>
                 {
-                    OnPanelDestroyed(panels[name]);
-                    GameObject.Destroy(panels[name].gameObject);
-                    panels.Remove(name);
+                    OnPanelDestroyed(panel);
+                    GameObject.Destroy(panel.gameObject);
+                    
                 });
             }
             else
             {
-                OnPanelDestroyed(panels[name]);
-                GameObject.Destroy(panels[name].gameObject);
-                panels.Remove(name);
+                OnPanelDestroyed(panel);
+                GameObject.Destroy(panel.gameObject);
             }
         }
     }

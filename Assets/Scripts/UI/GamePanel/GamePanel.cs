@@ -44,19 +44,6 @@ public class GamePanel : BasePanel
         }else
             btnBuff.gameObject.SetActive(false);
     }
-    public void UpdateHpBar(int currentHp, int maxHp)
-    {
-        playerHealthBar.UpdatePlayerHealthBar(currentHp, maxHp);
-    }
-    public void OpenInteractPanel()
-    {
-        interactPanel = UIManager.Instance.ShowPanel<InteractPanel>();
-    }
-
-    public void CloseInteractPanel()
-    {
-        UIManager.Instance.HidePanel<InteractPanel>(false);
-    }
     public override void ShowMe(UnityAction callback = null)
     {
         base.ShowMe();
