@@ -86,6 +86,7 @@
 | [68](records/68-death-flow-black-fade-and-regression.md) | 12-02 | 死亡流程接入 GameFlow、黑屏转场复活与 Play Mode 回归：`DeadState`、`DeathPanel`、`BlackPanel`、`BasePanel.ShowMe` 回调、`TimerMgr` 真实时间开关，#60 回归与 NPC 交互提示切场景残留排查 | 死亡流程与 #60 正式流程项用户实测通过（关闭 #59、#60）；编辑器直进跳过、Alt+Tab 锁光标暂不处理；交互提示切场景残留另开 Issue |
 | [69](records/69-npc-interaction-refactor-and-uimanager-fade.md) | 12-02 | NPC 交互重构（Trigger + 对话结束事件）、UIManager 淡出重开竞态修复（#27）、控制台移除 Esc 关闭（#52）与三场景玩家预制件覆盖同步 | 用户 Play Mode 复测通过，关闭 #63、#54、#34、#27、#52 |
 | [70](records/70-pause-subpanels-setting-and-new-game.md) | 12-02 | 暂停菜单子面板（操作说明、确认框）、镜头灵敏度设置系统（`SettingMgr` + Cinemachine 3）与开始界面设置/新档清空 | 用户 Play Mode 实测全部通过，关闭 #61；#51 专项回归待续 |
+| [71](records/71-gameflow-cleanup-and-menu-polish.md) | 12-02 | GameFlow 收尾清理（#62）与开始/加载界面微动效（`ButtonHoverListener` 悬停光标、`LoadingPanel` 转圈旋转） | 用户 Play Mode 实测通过，关闭 #62 |
 
 ## 本机 Git 配置
 
