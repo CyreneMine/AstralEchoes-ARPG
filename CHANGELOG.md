@@ -2,6 +2,11 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-02
+
+- **死亡流程接入 GameFlow 与黑屏转场复活（关闭 #59）**（`c1399f8`、`9d9486c`）：用户编写，Antigravity 审查和排查。`GameFlowPlayingState` 订阅死亡事件立刻切进 `GameFlowDeadState`，2 秒后弹出 `DeathPanel` 并显示光标，`Exit` 取消定时器并隐藏面板；`GamePanel` 改为进入 `LoadingState` 切场景时统一隐藏。新增 `BlackPanel`（本地预制件 `Sort Order = 6000`）、`BasePanel.ShowMe` / `UIManager.ShowPanel` 淡入完成回调与 `TimerMgr` 的 `isReal` 真实时间选项，`Retry()` 在黑屏全黑回调里关开 `CharacterController` 复位并 `Respawn()`。用户实测死亡、黑屏出生点复活与返回标题正常。[记录 68](Docs/Development/records/68-death-flow-black-fade-and-regression.md)
+- **GameFlow 与暂停计数 Play Mode 回归（关闭 #60）**：用户实测 BeginScene 启动、继续游戏与练习场加载、ESC 逐层关闭、背包/任务/Buff 面板暂停与恢复、暂停返回标题再进游戏均正常；编辑器直进游戏场景跳过未测；暂停时 Alt+Tab 切回锁光标（按一次 Alt 恢复）暂不处理；另发现站在 NPC 面前返回标题再进无 NPC 场景会残留交互按钮并报错，另开 Issue 跟踪重构。[记录 68](Docs/Development/records/68-death-flow-black-fade-and-regression.md)
+
 ## 2026-12-01
 
 - **游戏流程状态机 GameFlow（#17）**（`d7e6778`、`f4f5efc`）：用户编写，Claude Code 讲解企业常见做法、审查和排查。标题、加载、游戏中、死亡四个状态，第一个场景加载前自启动并订阅 `sceneLoaded`，只有加载状态负责加载场景，进度条平滑追赶真实进度；删除 Main，Build Settings 改为 BeginScene 第一。过程中排查了"进入状态又加载场景"导致的死循环。作者实测从开始界面进入演示场景正常，其余待回归（#60），死亡流程待写（#59）。[记录 67](Docs/Development/records/67-gameflow-state-machine.md)
