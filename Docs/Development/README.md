@@ -84,6 +84,7 @@
 | [66](records/66-environment-models-import-and-swap.md) | 11-30 | 场景物件模型：脚本建模还是 MCP、两轮审查与贴图烘焙、导入工具、用户手动替换一次、白模批量替换与 NavMesh 重烘；12-01 补充第三轮：围墙模块、地面平铺贴图与按世界坐标重算 UV | 编辑器核对尺寸和路径，前后截图；未进 Play Mode |
 | [67](records/67-gameflow-state-machine.md) | 12-01 | 游戏流程状态机 GameFlow：流程层与 UI 层分工，Main 报到与 `sceneLoaded` 的取舍，进入状态又加载场景导致的死循环，加载进度平滑，暂停用请求计数加弹窗栈，ESC 逐层关闭与 Alt 光标 | 作者实测从开始界面进入演示场景、进度条、Alt 与对话光标；其余待回归（#60），死亡流程待写（#59） |
 | [68](records/68-death-flow-black-fade-and-regression.md) | 12-02 | 死亡流程接入 GameFlow、黑屏转场复活与 Play Mode 回归：`DeadState`、`DeathPanel`、`BlackPanel`、`BasePanel.ShowMe` 回调、`TimerMgr` 真实时间开关，#60 回归与 NPC 交互提示切场景残留排查 | 死亡流程与 #60 正式流程项用户实测通过（关闭 #59、#60）；编辑器直进跳过、Alt+Tab 锁光标暂不处理；交互提示切场景残留另开 Issue |
+| [69](records/69-npc-interaction-refactor-and-uimanager-fade.md) | 12-02 | NPC 交互重构（Trigger + 对话结束事件）、UIManager 淡出重开竞态修复（#27）、控制台移除 Esc 关闭（#52）与三场景玩家预制件覆盖同步 | 静态核验通过；#63、#54、#34、#27、#52 及三场景去重待 Play Mode 复测后关闭 |
 
 ## 本机 Git 配置
 
