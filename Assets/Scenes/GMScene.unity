@@ -531,6 +531,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TestDialogue
   npcId: 0
   currenMissionId: 0
+  boxCollider: {fileID: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1315,61 +1316,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1170972768}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1486027832 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-  m_PrefabInstance: {fileID: 1697178491256427776}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1486027836
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1852be8dba49a5c48b09e4b2d244a924, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
---- !u!114 &1486027837
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8787e0df38fd6ea45a82dab5552a7307, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  currentHp: 0
-  isDead: 0
-  isInvincible: 0
---- !u!114 &1486027842
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ff2d0b9d94842b3bd789e0335c26574, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  walkSpeed: 2.5
-  runSpeed: 5
-  acceleration: 30
-  deceleration: 45
-  rotationSpeed: 720
-  dashSpeed: 10
-  dashDuration: 0.2
-  gravity: -9.81
-  currentSpeed: 0
-  stiffTime: 1
-  isHiting: 0
 --- !u!1 &1547570109
 GameObject:
   m_ObjectHideFlags: 0
@@ -5467,16 +5413,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027836}
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027837}
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027842}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
 --- !u!1001 &3339335998330790536
 PrefabInstance:

@@ -10721,61 +10721,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6569561088035810734, guid: 937a7e2752ee9ac4692fccec721b5be7, type: 3}
   m_PrefabInstance: {fileID: 1483540780}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1486027832 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-  m_PrefabInstance: {fileID: 1697178491256427776}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1486027836
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1852be8dba49a5c48b09e4b2d244a924, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
---- !u!114 &1486027837
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8787e0df38fd6ea45a82dab5552a7307, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  currentHp: 0
-  isDead: 0
-  isInvincible: 0
---- !u!114 &1486027842
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1486027832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ff2d0b9d94842b3bd789e0335c26574, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  walkSpeed: 2.5
-  runSpeed: 5
-  acceleration: 30
-  deceleration: 45
-  rotationSpeed: 720
-  dashSpeed: 10
-  dashDuration: 0.2
-  gravity: -9.81
-  currentSpeed: 0
-  stiffTime: 1
-  isHiting: 0
 --- !u!1001 &1493840616
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18303,16 +18248,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027836}
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027837}
-    - targetCorrespondingSourceObject: {fileID: 6809631327606502633, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1486027842}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 62119d23ec92ae24aa54de45ebd57230, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
