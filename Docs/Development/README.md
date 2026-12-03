@@ -88,7 +88,7 @@
 | [70](records/70-pause-subpanels-setting-and-new-game.md) | 12-02 | 暂停菜单子面板（操作说明、确认框）、镜头灵敏度设置系统（`SettingMgr` + Cinemachine 3）与开始界面设置/新档清空 | 用户 Play Mode 实测全部通过，关闭 #61；#51 专项回归待续 |
 | [71](records/71-gameflow-cleanup-and-menu-polish.md) | 12-02 | GameFlow 收尾清理（#62）与开始/加载界面微动效（`ButtonHoverListener` 悬停光标、`LoadingPanel` 转圈旋转） | 用户 Play Mode 实测通过，关闭 #62 |
 | [72](records/72-demo-build-playtest-and-video.md) | 12-03 | Windows Development Build（v0.1）真人试玩、B 站实机与架构演示视频（`BV1ABkrz2EGa`）发布及仓库主页同步 | `DemoScene` 全路线与 `PracticeScene` 真人试玩录屏通过（关闭 #48）；正式 Release 隐藏控制台待验（#50） |
-| [73](records/73-freelook-camera-prefab-and-damping.md) | 12-03 | 镜头跟随阻尼调整（去掉拖后感）与三个场景的 FreeLook Camera 改为共用预制件 `Assets/Prefabs/Camera`，`.gitignore` 放行 `Assets/Prefabs/` | 用户声明阻尼已调好，静态核验三场景实例正确；移动目录后的运行回归待做（#64） |
+| [73](records/73-freelook-camera-prefab-and-damping.md) | 12-03 | 镜头跟随阻尼调整（去掉拖后感）与三个场景的 FreeLook Camera 改为共用预制件 `Assets/Prefabs/Camera`，`.gitignore` 放行 `Assets/Prefabs/` | 用户实测确认三个场景镜头正常（无 Missing Prefab、不再拖后、Alt 锁镜头、灵敏度生效），关闭 #64 |
 
 ## 本机 Git 配置
 

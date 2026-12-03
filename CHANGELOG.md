@@ -4,7 +4,7 @@
 
 ## 2026-12-03
 
-- **镜头阻尼调整与 FreeLook Camera 改为共用预制件**（`e6aea11`）：用户把镜头位置阻尼由 (1, 1, 1) 调为 (0, 0.2, 0)、构图阻尼由 0.5 调为 0.1，去掉移动后镜头慢慢追上的拖后感，并在编辑器里把三个场景的相机做成共用预制件；Claude Code 讲解现有 Cinemachine 配置与拖后原因，把预制件连同 `.meta` 移出被忽略的 `Resources/Prefab` 到 `Assets/Prefabs/Camera/`（GUID 不变），并在 `.gitignore` 放行 `Assets/Prefabs/`。静态核验通过，移动后的运行回归待做（#64）。[记录 73](Docs/Development/records/73-freelook-camera-prefab-and-damping.md)
+- **镜头阻尼调整与 FreeLook Camera 改为共用预制件（关闭 #64）**（`e6aea11`）：用户把镜头位置阻尼由 (1, 1, 1) 调为 (0, 0.2, 0)、构图阻尼由 0.5 调为 0.1，去掉移动后镜头慢慢追上的拖后感，并在编辑器里把三个场景的相机做成共用预制件；Claude Code 讲解现有 Cinemachine 配置与拖后原因，把预制件连同 `.meta` 移出被忽略的 `Resources/Prefab` 到 `Assets/Prefabs/Camera/`（GUID 不变），并在 `.gitignore` 放行 `Assets/Prefabs/`。用户在三个场景实测确认镜头正常。[记录 73](Docs/Development/records/73-freelook-camera-prefab-and-damping.md)
 - **Windows 演示构建真人试玩、B 站实机演示发布与仓库主页同步（关闭 #48）**：用户于 12-02 完成 Windows Development Build（v0.1）打包及 `DemoScene` 全路线与 `PracticeScene` 真人试玩录屏，12-03 发布 B 站架构与实机演示视频（`BV1ABkrz2EGa`）；Antigravity 协助剪辑合成演示视频、同步更新 GitHub 仓库 About/Homepage/Topics 与 `README.md` / `STATUS.md` / 记录 72，并补充纯矢量演示封面 `Docs/Media/demo_v0.1_cover.jpg`。正式无控制台 Release 构建仍待验证（#50）。[记录 72](Docs/Development/records/72-demo-build-playtest-and-video.md)
 
 ## 2026-12-02

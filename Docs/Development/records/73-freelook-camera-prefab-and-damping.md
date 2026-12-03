@@ -75,3 +75,7 @@
 - 可用于说明：第三人称镜头采用 Cinemachine 组件配置，而不是手写跟随；位置阻尼与构图阻尼对跟随手感的影响，以及 World Space 绑定与镜头相对移动的配合；通过预制件统一三个场景的镜头配置。
 - Cinemachine 为 Unity 官方包，镜头跟随算法不是本项目原创；本项目的工作是参数选择、与输入和光标模式的接入。
 - 证据：`Assets/Prefabs/Camera/FreeLook Camera.prefab`、三个场景文件、`Assets/Scripts/Object/Common/CameraCursorLock.cs`、`Assets/Scripts/Object/Player/State/PlayerMovementState.cs`，提交 `e6aea11`。手感调整没有测量数据，不写量化结论。
+
+## 补充（2026-12-03 实测闭单）
+
+- 用户在 2026-12-03 当次聊天中确认，已在三个场景验证 #64 列出的四项：没有 Missing Prefab、镜头不再拖后、按住 Alt 时镜头不转、灵敏度设置生效，均没有问题。用户没有说明是在 Play Mode 还是在构建中验证。已关闭 #64。
