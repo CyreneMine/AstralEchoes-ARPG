@@ -2,6 +2,10 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-03
+
+- **Windows 演示构建真人试玩、B 站实机演示发布与仓库主页同步（关闭 #48）**：用户于 12-02 完成 Windows Development Build（v0.1）打包及 `DemoScene` 全路线与 `PracticeScene` 真人试玩录屏，12-03 发布 B 站架构与实机演示视频（`BV1ABkrz2EGa`）；Antigravity 协助剪辑合成演示视频、同步更新 GitHub 仓库 About/Homepage/Topics 与 `README.md` / `STATUS.md` / 记录 72，并补充纯矢量演示封面 `Docs/Media/demo_v0.1_cover.jpg`。正式无控制台 Release 构建仍待验证（#50）。[记录 72](Docs/Development/records/72-demo-build-playtest-and-video.md)
+
 ## 2026-12-02
 
 - **GameFlow 收尾清理与界面微动效（关闭 #62）**（`4aabdaf`、`a245012`）：用户完成 #62 清理（删除未用的 `SceneType.cs`、移除 `BagPanel` 残留的 `ShowCursor`、`GamePanel.ShowMe` 改为 `OpenInput()`）并新增 `ButtonHoverListener` 实现开始界面 `SelectMark` 悬停/选中跟随；Antigravity 按委托补齐 `LoadingPanel` 右下角转圈旋转（`Time.unscaledDeltaTime`，预制件改前备份于 `Backups/2026-12-02_LoadingPanel/`）。用户 Play Mode 实测通过。[记录 71](Docs/Development/records/71-gameflow-cleanup-and-menu-polish.md)
