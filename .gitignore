@@ -46,6 +46,9 @@ Desktop.ini
 !/Assets/Scenes.meta
 !/Assets/Settings/
 !/Assets/Settings.meta
+# Self-authored prefabs without third-party art (e.g. the shared FreeLook camera rig).
+!/Assets/Prefabs/
+!/Assets/Prefabs.meta
 !/Assets/Resources/
 !/Assets/Resources.meta
 !/Assets/InputSystem_Actions.cs
