@@ -2,6 +2,10 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-15
+
+- **战斗命中数据**（`754fa22`）新增 HitInfo、HitResult 与 HitOutcome。编辑器程序集离线编译通过，调用链待接入，格挡与弹反仍处于设计阶段。[记录 74](Docs/Development/records/74-combat-hit-data.md)
+
 ## 2026-12-03
 
 - **镜头阻尼调整与 FreeLook Camera 改为共用预制件（关闭 #64）**（`e6aea11`）：用户把镜头位置阻尼由 (1, 1, 1) 调为 (0, 0.2, 0)、构图阻尼由 0.5 调为 0.1，去掉移动后镜头慢慢追上的拖后感，并在编辑器里把三个场景的相机做成共用预制件；Claude Code 讲解现有 Cinemachine 配置与拖后原因，把预制件连同 `.meta` 移出被忽略的 `Resources/Prefab` 到 `Assets/Prefabs/Camera/`（GUID 不变），并在 `.gitignore` 放行 `Assets/Prefabs/`。用户在三个场景实测确认镜头正常。[记录 73](Docs/Development/records/73-freelook-camera-prefab-and-damping.md)

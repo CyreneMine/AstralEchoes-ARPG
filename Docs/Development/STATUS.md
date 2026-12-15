@@ -1,6 +1,6 @@
 # 当前开发状态
 
-更新日期：2026-12-03。本文件只写**当前**状态，每次提交时直接覆盖对应行，不按日期追加。按日期的变化写在 [CHANGELOG](../../CHANGELOG.md)，过程细节写在 [records](README.md)，旧版全文在 [history](history/STATUS-2026-10-15_2026-11-14.md)。
+更新日期：2026-12-15。本文件只写**当前**状态，每次提交时直接覆盖对应行，不按日期追加。按日期的变化写在 [CHANGELOG](../../CHANGELOG.md)，过程细节写在 [records](README.md)，旧版全文在 [history](history/STATUS-2026-10-15_2026-11-14.md)。
 
 正式题目：基于Unity3D的ARPG游戏《星渊回响》设计与实现。只做一个剧情探索模式，三选一临时 Buff 只用于部分战斗节点。
 
@@ -15,6 +15,7 @@
 
 | 模块 | 当前实现 | 验证状态 | 依据 |
 |---|---|---|---|
+| 命中数据 | 已定义 HitInfo、HitResult 和 HitOutcome。双方攻击仍传 float，格挡与弹反待实现。 | 编辑器程序集离线编译通过，未实测 | [记录 74](records/74-combat-hit-data.md) |
 | 移动与冲刺 | 状态模式（11-29，`1edd0d6`）：`PlayerController` 持有状态机和移动参数，`KeyDetection` 每帧读输入，各状态设置水平速度后统一叠加重力、每帧一次 `Move`；移动状态用 currentSpeed 标量驱动 1D Velocity 混合，Exit 清零速度（11-29 起不再乘 MoveWeight，参数已删，`81e4a53`、`8434d45`）；闪避状态按 `dashDuration` 0.2 秒计时结束，期间不转向，冲刺速度 10 带入移动状态后平滑降速（用户决定）；`StartQuick` / `EndQuick` 方法和动画事件已删 | 用户实测（11-28、11-29，当次聊天报告，无截图日志）：冲刺距离和冲刺后的减速每次一致、冲刺中不能转向，#45 验收全部通过。冲刺后顿一下：11-29 去掉 MoveWeight、冲刺回 Blend Tree 加 `Velocity > 0.1` 的过渡后，冲刺直接接跑步，用户实测通过，连续冲刺也没感觉到差别；冲刺收尾时按攻击要等过渡播完（#46） | [记录 9–10](records/10-user-design-and-implementation.md)、[40](records/40-user-playtest-movement-dialogue-mission.md)、[59](records/59-player-fsm-state-pattern.md)、[60](records/60-dash-to-run-without-moveweight.md)、#46 |
 | 普攻与命中 | `PlayerCombat.OnAttackCheck` 球形检测，伤害取自 `PlayerMgr.GetAtkValue`（11-15 起读 `CharacterStats.Atk`）；敌人攻击仍直接读配置（`EnemyConfig` 当前为测试值 50，见[记录 39](records/39-devconsole-level-controls.md)）。11-29 起攻击由攻击状态管理（`1edd0d6`、`68dc0a6`）：玩家 Animator 只有 Base Layer，三段攻击带 `Attack` 标签，按 `Atk` 立即接下一段；每段判定帧之后的 `AttackEnd` 事件打开连段窗口，此后按攻击接下一段、按冲刺切到闪避，回到 Blend Tree 时切回移动 | 运行证据（11-05 编辑器日志，双方命中）；11-15 用户实测控制台改攻击后伤害随之变化。11-29 用户实测（当次聊天报告）：三段连段、攻击挥完回到移动、冲刺中不能出刀。移动取消窗口、攻击被打断时的清理见 #46 | [记录 25](records/25-enemy-ai-and-combat.md)、[34](records/34-reward-level-and-stats.md)、[59](records/59-player-fsm-state-pattern.md) |
 | 受击与死亡 | 最小死亡流程与 GameFlow 接入：`PlayerHealth.Dead/Respawn` 通过 PlayerMgr 的 `OnPlayerStateChange` 广播；11-29 起 `PlayerController` 订阅这个广播，死亡切到死亡状态（清零速度、设置 `IsDead`，不移动、不闪避、不攻击），复活回到移动状态；Animator 合并为一层后，出刀或冲刺时死亡会直接播 S_Die；`Heal` 限制上限并刷新血条。11-29（`2e94dcb`）：整段冲刺无敌（`PlayerHealth.isInvincible`）；受伤进入受击状态 1 秒，硬直中再挨打只扣血，可以用冲刺脱身；`CharacterHealth.OnHurt` 在死亡判断之后发出；攻击被打断时清掉 `Attacking` 和 `Atk`。12-02（`9d9486c`，#59）：`GameFlowPlayingState` 订阅死亡事件立刻切进 `GameFlowDeadState`，2 秒后弹出 `DeathPanel` 并显光标；点「重新挑战」经 `BlackPanel` 黑屏转场，在全黑回调中关开 `CharacterController` 回到出生点并 `Respawn()`，点「返回标题」回开始界面。小怪是否打断玩家攻击见 #47 | 用户实测（12-02，当次聊天报告）：死亡 2 秒后弹出死亡面板、黑屏转场出生点复活和返回标题均正常（关闭 #59）。11-29 用户实测移动中、出刀时、冲刺中被控制台杀死后复活、受击硬直和冲刺无敌通过，控制台自动检查 148/148；11-29 受击改动及 12-02 改动后控制台自动检查未重跑；控制台改血时血条同步未复测（#24） | [记录 33](records/33-minimal-death-flow.md)、[56](records/56-enemy-fsm-state-pattern.md)、[59](records/59-player-fsm-state-pattern.md)、[61](records/61-hit-reaction-and-dodge-invincibility.md)、[68](records/68-death-flow-black-fade-and-regression.md) |
