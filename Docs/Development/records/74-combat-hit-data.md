@@ -1,6 +1,6 @@
 # 74 命中数据与格挡、弹反设计
 
-2026-12-15，基于 `bbfcf90`。用户编写玩法代码，Codex 参与方案讨论、静态审查和编译检查。关联 Issue 待推送后登记。
+2026-12-15，基于 `bbfcf90`，代码提交 `754fa22`。用户编写玩法代码，Codex 参与方案讨论、静态审查和编译检查。关联 [#65 命中结算接入和回归](https://github.com/CyreneMine/AstralEchoes-ARPG/issues/65)、[#66 格挡和连续弹反](https://github.com/CyreneMine/AstralEchoes-ARPG/issues/66)。
 
 ## 用户观察与目标
 

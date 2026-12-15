@@ -4,7 +4,7 @@
 
 ## 2026-12-15
 
-- **战斗命中数据**（`754fa22`）新增 HitInfo、HitResult 与 HitOutcome。编辑器程序集离线编译通过，调用链待接入，格挡与弹反仍处于设计阶段。[记录 74](Docs/Development/records/74-combat-hit-data.md)
+- **战斗命中数据**（代码 `754fa22`，文档 `ce6ca46`）新增 HitInfo、HitResult 与 HitOutcome。编辑器程序集离线编译通过，调用链待接入（#65），格挡与弹反仍处于设计阶段（#66）。[记录 74](Docs/Development/records/74-combat-hit-data.md)
 
 ## 2026-12-03
 
