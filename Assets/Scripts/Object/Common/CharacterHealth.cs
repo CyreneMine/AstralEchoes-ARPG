@@ -12,7 +12,7 @@ public class CharacterHealth : MonoBehaviour
     public float CurrentHp => currentHp;
     public float MaxHp => maxHp;
     public bool isDead;
-    
+    const float k = 30;
     public void Init(float maxHp, float def)
     {
         isDead = false;
@@ -31,19 +31,23 @@ public class CharacterHealth : MonoBehaviour
     }
     
     
-    public virtual void TakeDamage(float damage)
+    public virtual HitResult TakeDamage(HitInfo hitInfo)
     {
         if (isDead)
-            return;
-        float calculateDamage = CalculateDamage(damage);
+        {
+            return new HitResult();
+        }
+        float calculateDamage = CalculateDamage(hitInfo.originalDamage);
+        float realDamage = currentHp - calculateDamage >0 ? calculateDamage : currentHp;
         currentHp -= calculateDamage;
         if (currentHp <= 0)
         {
             currentHp = 0;
             Dead();
         }
-        OnHurt?.Invoke(calculateDamage);
+        OnHurt?.Invoke(realDamage);
         OnHealthChange?.Invoke(currentHp, maxHp);
+        return new HitResult(HitOutcome.Normal,realDamage);
     }
 
     public virtual void Dead()
@@ -54,7 +58,9 @@ public class CharacterHealth : MonoBehaviour
     protected virtual float CalculateDamage(float damage)
     {
         //伤害计算公式: 暂定
-        float finalDamage = damage - def;
+        // float finalDamage = damage - def;
+
+        float finalDamage = damage * (k / (k + def));
         if (finalDamage > 0)
             return finalDamage;
         else

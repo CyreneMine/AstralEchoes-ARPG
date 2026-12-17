@@ -22,7 +22,7 @@ public class PlayerCombat : MonoBehaviour
                 foreach (Collider other in colliders)
                 {
                     EnemyObject enemyObject = other.GetComponent<EnemyObject>();
-                    enemyObject.TakeDamage(PlayerMgr.Instance.GetAtkValue());
+                    enemyObject.TakeDamage(new HitInfo(gameObject,PlayerMgr.Instance.GetAtkValue(),transform.position));
                 }
                 break;
         }

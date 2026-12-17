@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class HitInfo
+public readonly struct HitInfo
 {
     public readonly GameObject attacker;
     public readonly float originalDamage;

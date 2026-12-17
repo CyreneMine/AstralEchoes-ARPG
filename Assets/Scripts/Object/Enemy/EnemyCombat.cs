@@ -45,7 +45,7 @@ public class EnemyCombat : MonoBehaviour
         {
             if (health.isDead)
                 return;
-            collider.GetComponent<CharacterHealth>().TakeDamage(config.atk);
+            collider.GetComponent<PlayerObject>().TakeDamage(new HitInfo(gameObject, config.atk,transform.position));
         }
     }
     public void OnAttackEnd()

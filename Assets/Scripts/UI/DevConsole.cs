@@ -401,11 +401,18 @@ public class DevConsole : MonoBehaviour
         if (!Ready()) return;
         if (boundHealth.isDead) { Say("玩家已死亡，可使用“复活并回满”。", true); return; }
         if (useDefense)
-            targetPlayer.TakeDamage(value);
-        else
-            SetConsoleHealth(boundHealth.CurrentHp - value);
+        {
+            // 控制台没有真实攻击者，模拟来自玩家正前方一米的命中。
+            Transform player = targetPlayer.transform;
+            HitResult result = targetPlayer.TakeDamage(new HitInfo(null, value, player.position + player.forward));
+            RefreshDisplay();
+            Say($"原始伤害 {Num(value)}，命中结果 {result.outcome}，实际扣血 {Num(result.realDamage)}。");
+            return;
+        }
+
+        SetConsoleHealth(boundHealth.CurrentHp - value);
         RefreshDisplay();
-        Say(useDefense ? $"已施加 {Num(value)} 点原始伤害，经过防御计算。" : $"已直接扣除 {Num(value)} 点生命。");
+        Say($"已直接扣除 {Num(value)} 点生命。");
     }
 
     private void HealBy(float value)
@@ -1332,7 +1339,7 @@ public class DevConsole : MonoBehaviour
         Button(p, "RevivePlayer", "复活并回满", (tw + 10) * 2, 152, tw, 44, Accent, RevivePlayer);
         Button(p, "TestDamage", "按输入值造成伤害（经过防御）", 0, 208, PageWidth, 44, Neutral, TestDamage);
 
-        Hint(p, "扣血 / 回血直接改写生命值；“造成伤害”调用 TakeDamage，会先减去防御。生命归零时调用 Dead()，复活调用 Respawn()。", 270);
+        Hint(p, "扣血 / 回血直接改写生命值。“造成伤害”模拟正面命中，按玩家当前状态和防御结算。生命归零时调用 Dead()，复活调用 Respawn()。", 270);
         return p.gameObject;
     }
 

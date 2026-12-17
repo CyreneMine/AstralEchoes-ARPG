@@ -2,13 +2,13 @@
 public class PlayerHealth : CharacterHealth
 {
     public bool isInvincible;
-    public override void TakeDamage(float damage)
+    public override HitResult TakeDamage(HitInfo hitInfo)
     {
         if (isInvincible)
-            return;
-        base.TakeDamage(damage);
-        // UIManager.Instance.GetPanel<GamePanel>().UpdateHpBar(CurrentHp,MaxHp);
+            return new HitResult(HitOutcome.Invincible,0);
+        return base.TakeDamage(hitInfo);
     }
+
     public override void Dead()
     {
         base.Dead();

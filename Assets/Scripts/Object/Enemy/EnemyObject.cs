@@ -19,10 +19,12 @@ public class EnemyObject : CharacterObject
     {
       hpController.updateHealthBar(health.CurrentHp,health.MaxHp);
     }
-    public override void TakeDamage(float damage)
+
+    public override HitResult TakeDamage(HitInfo hitInfo)
     {
-        base.TakeDamage(damage);
+        HitResult result = base.TakeDamage(hitInfo);
         UpdateHealthBar();
+        return result;
     }
 
     public void Spawn(Vector3 pos,Transform[] patrolPoints)

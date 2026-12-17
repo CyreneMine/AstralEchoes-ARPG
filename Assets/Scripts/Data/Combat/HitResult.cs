@@ -1,4 +1,4 @@
-﻿public class HitResult
+﻿public readonly struct HitResult
 {
     public readonly HitOutcome outcome;
     public readonly float realDamage;
@@ -12,8 +12,8 @@
 
 public enum HitOutcome
 {
-    Normal,
     Ignored,
+    Normal,
     Invincible,
     Blocked,
     Parried

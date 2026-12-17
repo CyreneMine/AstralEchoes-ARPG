@@ -24,9 +24,9 @@ public class CharacterObject : MonoBehaviour
         Stats.Recalculate(GetLevel());
         health.Init(Stats.MaxHp,Stats.Def);
     }
-    public virtual void TakeDamage(float damage)
+    public virtual HitResult TakeDamage(HitInfo hitInfo)
     {
-        health.TakeDamage(damage);
+       return health.TakeDamage(hitInfo);
     }
 
     protected virtual int GetLevel()
