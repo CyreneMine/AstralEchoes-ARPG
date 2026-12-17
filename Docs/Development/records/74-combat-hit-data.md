@@ -31,3 +31,10 @@
 ## 论文素材与证据入口
 
 [HitInfo.cs](../../../Assets/Scripts/Data/Combat/HitInfo.cs) 与 [HitResult.cs](../../../Assets/Scripts/Data/Combat/HitResult.cs) 可作为命中数据定义的依据。防御规则目前仅可用于说明设计取舍。
+
+## 补充（2026-12-17）双方命中接入与回归
+
+- 用户希望先接通攻击数据再做格挡，提出用乘法减伤，避免固定减防把正伤害直接减为零，并明确 realDamage 只记实扣生命。
+- Codex 建议小型只读数据用 readonly struct，先用固定 K = 30，暂缓按攻击者等级缩放，减少对敌人等级配置的依赖。用户采纳并自行统一受击入口、编写战斗结算，Codex 按要求转换数据结构并适配控制台。
+- 代码 91395d8。PlayerCombat 和 EnemyCombat 传入 HitInfo，CharacterObject 转交给生命组件。CharacterHealth 按原始伤害 × 30 / (30 + 防御) 结算，OnHurt 与 HitResult 返回实扣量。PlayerHealth 处理无敌，DevConsole 区分直接扣血与模拟命中。
+- Codex 在 Unity 6000.4.8f1 独立副本执行 Play Mode 测试，24 项通过 22 项。过量伤害、无敌、双向单碰撞体命中和敌人血条通过。同一角色两个 Collider 时双向均出现两次命中，见 #67。Windows 开发版另复现控制台复活后仍弹出死亡面板（#24）。#65 保留开放，格挡和弹反未实现（#66）。

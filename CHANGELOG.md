@@ -2,6 +2,10 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-17
+
+- 91395d8 接入双方命中数据、乘法减伤和控制台模拟受击。独立 Play Mode 通过 22/24，多碰撞体重复命中见 #67。[记录 74](Docs/Development/records/74-combat-hit-data.md)
+
 ## 2026-12-15
 
 - **战斗命中数据**（代码 `754fa22`，文档 `ce6ca46`）新增 HitInfo、HitResult 与 HitOutcome。编辑器程序集离线编译通过，调用链待接入（#65），格挡与弹反仍处于设计阶段（#66）。[记录 74](Docs/Development/records/74-combat-hit-data.md)
