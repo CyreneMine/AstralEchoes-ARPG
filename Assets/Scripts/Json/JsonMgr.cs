@@ -1,11 +1,11 @@
 using System.IO;
-using LitJson;
+using Newtonsoft.Json;
 using UnityEngine;
 
 public enum JsonType
 {
     JsonUtility,
-    LitJson,
+    NewtonsoftJson,
 }
 public class JsonMgr
 {
@@ -13,7 +13,7 @@ public class JsonMgr
     public static JsonMgr Instance => instance;
     private JsonMgr() {}
 
-    public void SaveData(object data,string fileName, JsonType jsonType = JsonType.LitJson)
+    public void SaveData(object data,string fileName, JsonType jsonType = JsonType.NewtonsoftJson)
     {
         string path = Application.persistentDataPath +$"/{fileName}.json";
         // 取出路径中的文件夹部分，例如 .../Character/Player
@@ -23,8 +23,8 @@ public class JsonMgr
         string jsonStr = "";
         switch (jsonType)
         {
-            case JsonType.LitJson:
-                jsonStr = LitJson.JsonMapper.ToJson(data);
+            case JsonType.NewtonsoftJson:
+                jsonStr = JsonConvert.SerializeObject(data);
                 break;
             case JsonType.JsonUtility:
                 jsonStr = JsonUtility.ToJson(data);
@@ -33,7 +33,7 @@ public class JsonMgr
         File.WriteAllText(path,jsonStr);
     }
     
-    public T LoadData<T>(string fileName, JsonType jsonType = JsonType.LitJson) where T : new()
+    public T LoadData<T>(string fileName, JsonType jsonType = JsonType.NewtonsoftJson) where T : new()
     {
         string path = Application.streamingAssetsPath + $"/{fileName}.json";
         if (!File.Exists(path))
@@ -43,8 +43,8 @@ public class JsonMgr
         T data = default(T);
         switch (jsonType)
         {
-            case JsonType.LitJson:
-                data = LitJson.JsonMapper.ToObject<T>(File.ReadAllText(path));
+            case JsonType.NewtonsoftJson:
+                data = JsonConvert.DeserializeObject<T>(File.ReadAllText(path));
                 break;
             case JsonType.JsonUtility:
                 data = JsonUtility.FromJson<T>(File.ReadAllText(path));
