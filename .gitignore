@@ -68,7 +68,7 @@ Desktop.ini
 *.p12
 /ProjectSettings/UnityConnectSettings.asset
 
-# Third-party JSON implementation stays local; restore with original metadata.
+# Legacy LitJson sources stay local. Newtonsoft.Json is restored by UPM.
 /Assets/Scripts/Json/LitJson/
 /Assets/Scripts/Json/LitJson.meta
 

@@ -94,7 +94,7 @@ flowchart TD
 | `Managers/BuffMgr.cs`、`Managers/TimerMgr.cs`、`Managers/MonoMgr.cs` | Buff 生效列表与候选池；按 id 计时，先收集到期的计时器再逐个回调，避免遍历时修改集合 |
 | `Managers/GameFlow/` | 游戏流程状态机：标题、加载、游戏中、死亡四个状态；第一个场景加载前创建自己并订阅 `sceneLoaded`，只有加载状态负责加载场景；暂停用请求计数，多个面板同时要求暂停时，最后一个关闭才恢复 |
 | `Managers/UIManager.cs`、`Base/BasePanel.cs` | 面板统一从预制件创建、关闭时销毁；面板只声明"是否暂停""是否参与 ESC 逐层关闭"，由 UIManager 在创建和销毁时统一处理；淡入淡出用不受 timeScale 影响的时间 |
-| `Base/BaseManager.cs`、`Json/JsonMgr.cs` | 普通单例基类；JSON 存读档、自动创建子目录 |
+| `Base/BaseManager.cs`、`Json/JsonMgr.cs` | 普通单例基类；JsonMgr 默认用 Newtonsoft.Json 读写存档、自动创建子目录 |
 
 开发中遇到的问题和取舍都写在[开发记录](Docs/Development/README.md)里，例如：
 
@@ -123,7 +123,7 @@ flowchart TD
 | 玩家 HUD | 原型 · 待回归 | 血条显示时拉取并订阅生命事件；11-24 起血量文字向上取整，敌人血条按比例填充（#33） |
 | UI 管理 | 有运行证据 | UIManager 统一从预制体创建面板、关闭时销毁，场景中不预放 UI（11-16 实测）；12-02 修复淡出 0.2 秒内重开同名面板丢失（#27），用户实测通过 |
 | 光标模式与面板暂停 | 有运行证据 | 按住 Alt 或对话时显示光标，此时不出刀、镜头不转；12-01 起暂停改为请求计数，暂停菜单、背包、任务、Buff 面板声明暂停，全部关闭才恢复；暂停或对话中松开 Alt 不会藏起光标；12-02 用户实测 ESC 逐层关闭、背包/任务/Buff 面板暂停与恢复通过（暂停时 Alt+Tab 切回需再按一次 Alt，暂不处理） |
-| 存档 | 有运行证据 | 任务进度、背包道具、玩家等级经验与独立系统设置（`SettingData.json`）均以 JSON 落盘；12-02 新增「新的旅程」清空进度存档（不清空系统设置）与镜头灵敏度保存读取，用户实测通过 |
+| 存档 | 有运行证据 | 任务进度、背包道具、玩家等级经验与独立系统设置（`SettingData.json`）均以 JSON 落盘；[旧存档兼容性与 Windows 重启读档验证](Docs/Development/records/75-json-migration.md)；12-02 新增「新的旅程」清空进度存档（不清空系统设置）与镜头灵敏度保存读取，用户实测通过 |
 | 对象池 | 原型 | 容量配置和满额轮换；暂无接入方 |
 | 场景与关卡 | 有运行证据 | 测试场景 GMScene；11-30 由 Claude Code 用编辑器工具生成演示场景和练习场，白模换成 12 个场景物件模型，NavMesh 重新烘焙；12-01 边界墙换成墙段模块、地面换成可平铺贴图；12-02 作者在 Windows Development Build 中完成 DemoScene 全路线与 PracticeScene 真人试玩并录屏通过（关闭 #48） |
 | 场景切换 | 有运行证据 | 游戏流程状态机（标题、加载、游戏中、死亡）：开始界面经加载界面进入演示场景或练习场，暂停菜单和死亡界面可返回标题，死亡后经黑屏转场在出生点复活；12-02 作者实测正式流程通过（编辑器直进场景跳过未测） |
@@ -146,7 +146,7 @@ flowchart TD
 本仓库只保存自编代码、场景、配置和文档，**不含**角色模型、动作、贴图、UI 预制件和第三方插件，所以只克隆仓库是打不开完整游戏的。
 
 1. 用 Unity 6000.4.8f1 打开工程，公开依赖由 Package Manager 自动还原。
-2. **缺少 LitJson 会导致编译失败。** 需要先按[资源补回说明](Docs/ASSET_RESTORE.md)补回 LitJson 和其他本地资源，并且保留原 `.meta` 文件，不要重新生成 GUID。
+2. JSON 依赖由 UPM 自动还原，无需补回 LitJson。运行完整游戏前，按[资源补回说明](Docs/ASSET_RESTORE.md)恢复本地素材和插件，并且保留原 `.meta` 文件，不要重新生成 GUID。
 3. 打开 GMScene，检查有没有 Missing 引用。
 
 ## 开发方式与 AI 辅助

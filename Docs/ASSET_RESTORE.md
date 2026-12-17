@@ -8,7 +8,6 @@
 
 | 本地路径 | 内容 | 谁依赖它 | 缺失的后果 |
 |---|---|---|---|
-| `Assets/Scripts/Json/LitJson/` 及 `LitJson.meta` | 第三方 JSON 库 | `JsonMgr`（对话、任务、存档） | **编译失败** |
 | `Assets/ArtRes/` | 角色 FBX/PMX、贴图、材质、物理预制体；当前角色 `Cyrene_Blender4.2.fbx`（GUID `8a20f58c2d3f4ef46b0e6140851c62db`） | GMScene 玩家、Animator | 角色缺失 |
 | `Assets/MagicaCloth2/` | 衣物物理插件 2.18.4 | 场景里的 BoneCloth 组件 | Missing Script |
 | `Assets/Shader/` | 第三方 Nilo 示例 Shader | 角色材质 | 材质粉色 |
@@ -51,7 +50,7 @@
 - `Assets/Shader`：本地导入的第三方 Nilo 示例 Shader。
 - `Assets/Resources/Animation`：FBX 动作、动作副本及测试材质。
 - `Assets/Resources/Prefab`、`Assets/Resources/UI`：角色/剑和 UI 预制件；本轮 UI/Canvas.prefab、DialoguePanel.prefab、OptionsPanel.prefab、Option.prefab 及其原 meta 需补回。
-- `Assets/Scripts/Json/LitJson` 与原目录 meta：本地第三方 JSON 库；自编 JsonMgr 默认使用它，单独克隆缺少库会编译失败，需按原来源合法补回。
+- JSON 依赖已由 UPM 自动还原，旧 LitJson 目录及其 meta 无需补回。见[记录 75](Development/records/75-json-migration.md)。
 - 模板 TutorialInfo、截图、音视频、备份、编译产物与 Unity 缓存。
 
 ## 恢复时的顺序
@@ -73,7 +72,7 @@
 - 自编 PlayerConfig.asset、EnemyConfig.asset 及原meta已加入窄范围白名单，替代旧Enemy_Test测试配置；这是作者编写的数值配置，不包括美术素材。不要恢复成旧单条SO字段结构，当前类包含 characterDatas 列表。
 - World Space Canvas、HealthBar、BK、Fill、HealthBarController 与 LookMe 引用保存在 GMScene 中。场景引用的血条Sprite仍是本地资源，需连同原meta恢复；参考本轮静态证据中的GUID，不重新生成素材GUID。
 - 当前F键入口在 InteractPanel 中，仅靠近NPC提示时触发；旧“直接F键开始对话”说明属于历史阶段。
-- 运行前补回模型、动作动画事件、Shader、MagicaCloth2、UI预制件与LitJson。本轮没有重新发布或上传这些资源，也没有发布可独立运行构建。
+- 运行前补回模型、动作动画事件、Shader、MagicaCloth2、UI预制件（LitJson 已于 12-17 迁移，无需补回）。本轮没有重新发布或上传这些资源，也没有发布可独立运行构建。
 
 ## 2026-10-30 任务、HUD与控制台补充
 

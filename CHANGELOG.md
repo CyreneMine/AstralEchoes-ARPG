@@ -4,6 +4,7 @@
 
 ## 2026-12-17
 
+- b2491e5、175ba92 通过 UPM 还原 Newtonsoft.Json，移除对本地 LitJson 的依赖。兼容性检查 36/36，Windows 重启读档通过。[记录 75](Docs/Development/records/75-json-migration.md)
 - 91395d8 接入双方命中数据、乘法减伤和控制台模拟受击。独立 Play Mode 通过 22/24，多碰撞体重复命中见 #67。[记录 74](Docs/Development/records/74-combat-hit-data.md)
 
 ## 2026-12-15
