@@ -73,8 +73,17 @@ public class EnemyAI : MonoBehaviour
     {
         if (health.isDead)
             return;
+        // 巡逻或等待时先被玩家命中，也要建立追击起点。战斗中连击不刷新它。
+        IState current = stateMachine.CurrentState;
+        if (current == patrolState || current == waitState || current == null)
+            chaseStartPos = transform.position;
         currentDamage = damage;
         ChangeState(hitState);
+    }
+
+    public void OnParried()
+    {
+        Hurt(0f); // 只触发硬直，不结算伤害
     }
     private void OnPlayerStateChange(bool arg0)
     {

@@ -19,12 +19,18 @@ public class PlayerMovementState : PlayerState
             return;
         }
 
+        if (owner.BlockState.CanEnter && owner.inputActionsPlayer.Block.WasPressedThisFrame())
+        {
+            owner.ChangeState(owner.BlockState);
+            return;
+        }
+
         if (owner.AttackPressed)
         {
             owner.ChangeState(owner.PlayerAttackState);
             return;
         }
-        Spin();
+        owner.FaceMoveDirection();
         Move();
         owner.Animator.SetFloat("Velocity", owner.currentSpeed/owner.RunSpeed);
     }
@@ -36,20 +42,6 @@ public class PlayerMovementState : PlayerState
         owner.currentSpeed = Mathf.MoveTowards(owner.currentSpeed, targetSpeed, changeSpeed * Time.deltaTime);
         Vector3 horizontalVelocity = owner.transform.forward * owner.currentSpeed;
         owner.SetHorizontalVelocity(horizontalVelocity);
-    }
-
-    private void Spin()
-    {
-        //拿到摄像机的方向
-        Transform camTrs = Camera.main.transform;
-        Vector3 forward = Vector3.ProjectOnPlane(camTrs.forward, Vector3.up).normalized;
-        Vector3 right = Vector3.Cross(Vector3.up, forward);
-        Vector3 direction = right * owner.MoveInput.x + forward * owner.MoveInput.y;
-        if (owner.HasInputMove)
-        {
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
-            owner.transform.rotation = Quaternion.RotateTowards(owner.transform.rotation, targetRotation, Time.deltaTime * owner.RotationSpeed);
-        }
     }
 
     public override void Exit()

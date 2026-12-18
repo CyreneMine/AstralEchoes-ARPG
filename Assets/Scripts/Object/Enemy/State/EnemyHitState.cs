@@ -27,7 +27,11 @@ public class EnemyHitState : EnemyState
                 owner.ChangeState(owner.PatrolState);
                 return;
             }
-            owner.ChangeState(owner.ReturnState);
+            // 保留最初的追击起点，让追击状态检查脱战距离和下一次攻击条件。
+            if (!owner.PlayerIsDead())
+                owner.ChangeState(owner.ChaseState);
+            else
+                owner.ChangeState(owner.ReturnState);
         }
     }
 

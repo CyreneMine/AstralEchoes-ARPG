@@ -2,15 +2,25 @@ using UnityEngine;
 
 public class PlayerObject : CharacterObject
 {
+    private PlayerController controller;
     protected new PlayerHealth health => base.health as PlayerHealth;
     public new PlayerHealth Health => health;
     protected override void Awake()
     {
         base.Awake();
+        controller = GetComponent<PlayerController>();
         PlayerMgr.Instance.InitPlayer(this);
         //TODO 测试写死 后续动态更新
         Init(0, CharacterConfig.CharacterType.Player);
         PlayerMgr.Instance.OnPlayerLevelChange += UpdateStats;
+    }
+
+    public override HitResult TakeDamage(HitInfo hitInfo)
+    {
+        if (health.isDead || health.isInvincible || !controller || !controller.isActiveAndEnabled)
+            return base.TakeDamage(hitInfo);
+
+        return controller.ResolveHit(hitInfo) ?? base.TakeDamage(hitInfo);
     }
 
     protected override int GetLevel()

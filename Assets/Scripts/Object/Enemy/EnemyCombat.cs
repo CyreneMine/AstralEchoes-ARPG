@@ -1,4 +1,4 @@
-using System;
+using System.Collections;
 using UnityEngine;
 
 public class EnemyCombat : MonoBehaviour
@@ -12,6 +12,9 @@ public class EnemyCombat : MonoBehaviour
     public bool IsAttacking => isAttacking&&Time.time <attackStartTime+maxAttackTime;
     private float attackStartTime;
     [SerializeField]private float maxAttackTime = 3f;
+    [SerializeField] private bool continueAfterParry; // 精英和首领勾选后，弹反不打断后续攻击
+    private Coroutine parryStop;
+    private float speedBeforeStop;
     private void Awake()
     {
         enemyObject = GetComponent<EnemyObject>();
@@ -45,9 +48,39 @@ public class EnemyCombat : MonoBehaviour
         {
             if (health.isDead)
                 return;
-            collider.GetComponent<PlayerObject>().TakeDamage(new HitInfo(gameObject, config.atk,transform.position));
+            if (!collider.TryGetComponent(out PlayerObject player)) continue;
+            HitResult result = player.TakeDamage(new HitInfo(gameObject, config.atk, transform.position));
+            if (result.outcome == HitOutcome.Parried && !continueAfterParry)
+            {
+                OnAttackEnd();
+                if (TryGetComponent(out EnemyAI ai) && ai.isActiveAndEnabled)
+                {
+                    ai.OnParried();
+                    if (parryStop == null && animator && isActiveAndEnabled)
+                        parryStop = StartCoroutine(StopOnParry());
+                }
+                return;
+            }
         }
     }
+    private IEnumerator StopOnParry()
+    {
+        // 只停被弹开的敌人，不影响全局暂停计数和其他敌人的连续攻击。
+        speedBeforeStop = animator.speed;
+        animator.speed = 0f;
+        yield return new WaitForSeconds(0.06f);
+        animator.speed = speedBeforeStop;
+        parryStop = null;
+    }
+
+    private void OnDisable()
+    {
+        if (parryStop == null) return;
+        StopCoroutine(parryStop);
+        if (animator) animator.speed = speedBeforeStop;
+        parryStop = null;
+    }
+
     public void OnAttackEnd()
     {
         isAttacking = false;
