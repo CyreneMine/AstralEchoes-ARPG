@@ -2,6 +2,10 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-18
+
+- e932306 接入右键格挡与动画，a785f97 实现连续弹反并修复敌人受击后脱战。Windows 防御回归 26/26，受击恢复两轮均为 19/19，文字与火花仅供演示，待作者重写。[记录 74](Docs/Development/records/74-combat-hit-data.md)
+
 ## 2026-12-17
 
 - b2491e5、175ba92 通过 UPM 还原 Newtonsoft.Json，移除对本地 LitJson 的依赖。兼容性检查 36/36，Windows 重启读档通过。[记录 75](Docs/Development/records/75-json-migration.md)
