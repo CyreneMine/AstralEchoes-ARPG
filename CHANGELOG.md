@@ -4,6 +4,7 @@
 
 ## 2026-12-18
 
+- 9711887 将《交锋》设为周报视频默认风格，独立维护录制、剪辑与验收规范。[记录 76](Docs/Development/records/76-weekly-report-workflow.md)
 - e932306 接入右键格挡与动画，a785f97 实现连续弹反并修复敌人受击后脱战。Windows 防御回归 26/26，受击恢复两轮均为 19/19，文字与火花仅供演示，待作者重写。[记录 74](Docs/Development/records/74-combat-hit-data.md)
 
 ## 2026-12-17

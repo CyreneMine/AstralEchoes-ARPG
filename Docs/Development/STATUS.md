@@ -4,6 +4,8 @@
 
 正式题目：基于Unity3D的ARPG游戏《星渊回响》设计与实现。只做一个剧情探索模式，三选一临时 Buff 只用于部分战斗节点。
 
+周报视频默认使用《交锋》，见[制作规范](../Workflow/WEEKLY_REPORT.md)和[决策记录](records/76-weekly-report-workflow.md)。
+
 ## 验证口径
 
 - **用户声明**：用户报告已经完成或测试过，没有独立复现。

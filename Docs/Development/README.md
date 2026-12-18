@@ -91,6 +91,7 @@
 | [73](records/73-freelook-camera-prefab-and-damping.md) | 12-03 | 镜头跟随阻尼调整（去掉拖后感）与三个场景的 FreeLook Camera 改为共用预制件 `Assets/Prefabs/Camera`，`.gitignore` 放行 `Assets/Prefabs/` | 用户实测确认三个场景镜头正常（无 Missing Prefab、不再拖后、Alt 锁镜头、灵敏度生效），关闭 #64 |
 | [74](records/74-combat-hit-data.md) | 12-15 | 命中结算、格挡和连续弹反 | Windows 防御回归 26/26，受击恢复两轮均为 19/19，文字与火花待作者重写 |
 | [75](records/75-json-migration.md) | 12-17 | JsonMgr 迁移与旧数据兼容性 | 无 LitJson 编译通过，兼容性 36/36，Windows 重启读档通过 |
+| [76](records/76-weekly-report-workflow.md) | 12-18 | 周报视频默认风格与入口 | 《交锋》为默认，《花信》备用，制作规范按需读取 |
 
 ## 本机 Git 配置
 
