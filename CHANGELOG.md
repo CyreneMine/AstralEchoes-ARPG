@@ -4,6 +4,7 @@
 
 ## 2026-12-26
 
+- 41714ea 将星象地台和四块岩壁接入 DemoScene，替换前后 13 条导航路线均可达。[记录 78](Docs/Development/records/78-demo-plaza-cliffs.md)
 - 278e06a 加入极限闪避、全局时缓与 B 版粉白反馈。隔离 Windows 开发版 31/31，构建限制见[记录 77](Docs/Development/records/77-perfect-dodge.md)。
 
 ## 2026-12-18
