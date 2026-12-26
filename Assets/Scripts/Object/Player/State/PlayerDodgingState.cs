@@ -10,21 +10,22 @@ public class PlayerDodgingState : PlayerState
     {
         owner.Health.isInvincible = true;
         dashTimer = owner.DashDuration;
+        owner.PerfectDodge.BeginWindow();
         owner.currentSpeed = owner.DashSpeed;
         owner.Animator.SetTrigger("Quick");
     }
 
     public override void Update()
     {
-        dashTimer -= Time.deltaTime;
+        dashTimer -= TimeMgr.Instance.PlayerDeltaTime;
         if (dashTimer <= 0)
             owner.ChangeState(owner.PlayerMovementState);
-        //判断有没有被攻击 或者直接无敌
         owner.SetHorizontalVelocity(owner.transform.forward * owner.currentSpeed);
     }
 
     public override void Exit()
     {
+        owner.PerfectDodge.EndWindow();
         owner.Health.isInvincible = false;
     }
 }

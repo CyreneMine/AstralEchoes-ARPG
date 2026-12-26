@@ -16,5 +16,6 @@ public enum HitOutcome
     Normal,
     Invincible,
     Blocked,
-    Parried
+    Parried,
+    PerfectDodged
 }

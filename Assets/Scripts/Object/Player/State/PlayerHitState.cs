@@ -6,10 +6,10 @@ public class PlayerHitState : PlayerState
     {
     }
 
-    private float currentTime;
+    private float remaining; // 受击动画与硬直使用同一个玩家时钟
     public override void Enter()
     {
-        currentTime = Time.time;
+        remaining = owner.StiffTime;
         owner.currentSpeed = 0;
         owner.Animator.SetTrigger("Hit");
     }
@@ -21,7 +21,8 @@ public class PlayerHitState : PlayerState
             owner.ChangeState(owner.PlayerDodgingState);
             return;
         }
-        if (Time.time > currentTime+owner.StiffTime)
+        remaining -= TimeMgr.Instance.PlayerDeltaTime;
+        if (remaining <= 0f)
         {
             owner.ChangeState(owner.PlayerMovementState);
         }

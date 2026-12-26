@@ -1,4 +1,5 @@
 ﻿using System;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -66,6 +67,18 @@ public class PlayerController :MonoBehaviour
     private PlayerAttackState playerAttackState;
     private PlayerDeadState playerDeadState;
     private PlayerHitState playerHitState;
+    [Header("极限闪避")]
+    [SerializeField, Min(0f)] private float dodgeCooldown = 4f; // 成功触发后的世界秒数
+    [SerializeField, Min(0.01f)] private float dodgeDuration = 2.5f; // 时缓持续的玩家秒数
+    [SerializeField, Range(0.01f, 0.99f)] private float dodgeScale = 0.1f; // 0.1 表示减速 90%
+    [SerializeField] private DodgePalette dodgeStyle = DodgePalette.Blossom; // B 版粉白色
+    public float DodgeCooldown => dodgeCooldown;
+    public float DodgeDuration => dodgeDuration;
+    public float DodgeScale => dodgeScale;
+    public DodgePalette DodgeStyle => dodgeStyle;
+    public PerfectDodge PerfectDodge { get; private set; }
+    private CinemachineInputAxisController cameraAxes; // 缓存场景中的自由视角输入组件
+
     [Header("移动")]
     [SerializeField] private float walkSpeed = 2.5f;
     [SerializeField] private float runSpeed = 5f;
@@ -98,6 +111,8 @@ public class PlayerController :MonoBehaviour
         player = GetComponent<PlayerObject>();
         health = GetComponent<PlayerHealth>();
         combat = GetComponent<PlayerCombat>();
+        PerfectDodge = gameObject.AddComponent<PerfectDodge>();
+        PerfectDodge.Initialize(this);
         stateMachine = new StateMachine();
         playerMovementState = new PlayerMovementState(this);
         BlockState = new PlayerBlockState(this);
@@ -125,7 +140,7 @@ public class PlayerController :MonoBehaviour
         Vector3 direction = Vector3.Cross(Vector3.up, forward) * moveInput.x + forward * moveInput.y;
         if (direction.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                Quaternion.LookRotation(direction), Time.deltaTime * rotationSpeed);
+                Quaternion.LookRotation(direction), TimeMgr.Instance.PlayerDeltaTime * rotationSpeed);
     }
 
     public void Hit(float damage)
@@ -139,7 +154,10 @@ public class PlayerController :MonoBehaviour
     public void SetPlayerState(bool isDead)
     {
         if (isDead)
+        {
+            TimeMgr.Instance.StopSlow();
             ChangeState(playerDeadState);
+        }
         else
             ChangeState(playerMovementState);
     }
@@ -148,12 +166,30 @@ public class PlayerController :MonoBehaviour
     {
         PlayerMgr.Instance.OnPlayerStateChange +=SetPlayerState;
         health.OnHurt += Hit;
+        TimeMgr.Instance.OnTimeStateChanged += RefreshTime;
+        RefreshTime();
     }
 
     private void OnDisable()
     {
         PlayerMgr.Instance.OnPlayerStateChange -=SetPlayerState;
         health.OnHurt -= Hit;
+        TimeMgr.Instance.OnTimeStateChanged -= RefreshTime;
+        PerfectDodge.EndWindow();
+    }
+
+    private void RefreshTime()
+    {
+        // 暂停时输入会被禁用，保留原有的松开格挡行为。
+        if (TimeMgr.Instance.IsPaused && stateMachine.CurrentState == BlockState)
+            ChangeState(playerMovementState);
+        bool independent = TimeMgr.Instance.IsSlowing && !TimeMgr.Instance.IsPaused;
+        animator.updateMode = independent ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal;
+        // 只切换镜头使用的时间源，不修改转速、阻尼、FOV 或输入绑定。
+        if (Camera.main && Camera.main.TryGetComponent(out CinemachineBrain brain))
+            brain.IgnoreTimeScale = independent;
+        if (!cameraAxes) cameraAxes = FindFirstObjectByType<CinemachineInputAxisController>();
+        if (cameraAxes) cameraAxes.IgnoreTimeScale = independent;
     }
 
     public void SetHorizontalVelocity(Vector3 horizontalVelocity)
@@ -162,15 +198,16 @@ public class PlayerController :MonoBehaviour
     }
     private void Update()
     {
+        if (TimeMgr.Instance.IsPaused) return;
         KeyDetection();
         horizontalVelocity = Vector3.zero;
         stateMachine.Update();
         if (controller.isGrounded && vSpeed < 0f)
             vSpeed = -2f;
-        vSpeed += gravity * Time.deltaTime;
+        vSpeed += gravity * TimeMgr.Instance.PlayerDeltaTime;
         Vector3 velocity = horizontalVelocity;
         velocity.y = vSpeed;
-        controller.Move(velocity * Time.deltaTime);
+        controller.Move(velocity * TimeMgr.Instance.PlayerDeltaTime);
     }
     
     public float GetTargetSpeed()

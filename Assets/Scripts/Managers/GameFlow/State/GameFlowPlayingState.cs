@@ -10,7 +10,7 @@ public class GameFlowPlayingState : GameFlowState
 
     public override void Enter()
     {
-        Time.timeScale = 1;
+        TimeMgr.Instance.SetPaused(owner.PauseCount > 0);
         PlayerMgr.Instance.ShowCursor(false);
         PlayerMgr.Instance.OpenInput();
         UIManager.Instance.ShowPanel<GamePanel>();

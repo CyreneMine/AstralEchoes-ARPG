@@ -43,13 +43,13 @@ public class EnemyCombat : MonoBehaviour
         if (!isAttacking)
             return;
         //动画事件
-        Collider[] colliders = Physics.OverlapSphere(transform.position, config.atkRange, 1 << LayerMask.NameToLayer("Player"));
+        Collider[] colliders = Physics.OverlapSphere(transform.position, config.atkRange, 1 << LayerMask.NameToLayer("Player"), QueryTriggerInteraction.Collide);
         foreach (Collider collider in colliders)
         {
             if (health.isDead)
                 return;
-            if (!collider.TryGetComponent(out PlayerObject player)) continue;
-            HitResult result = player.TakeDamage(new HitInfo(gameObject, config.atk, transform.position));
+            if (!collider.TryGetComponent(out IHitReceiver receiver)) continue;
+            HitResult result = receiver.TakeDamage(new HitInfo(gameObject, config.atk, transform.position));
             if (result.outcome == HitOutcome.Parried && !continueAfterParry)
             {
                 OnAttackEnd();

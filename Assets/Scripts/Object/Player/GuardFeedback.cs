@@ -7,7 +7,7 @@ public sealed class GuardFeedback : Graphic
 {
     private Transform player;
     private TextMeshProUGUI caption;
-    private float startedAt;
+    private float elapsed; // 提示按玩家时间消退
     private bool parried;
     private float progress;
 
@@ -41,7 +41,7 @@ public sealed class GuardFeedback : Graphic
 
     public void Show(HitOutcome outcome, int count)
     {
-        startedAt = Time.time;
+        elapsed = 0f;
         parried = outcome == HitOutcome.Parried;
         color = parried ? new Color(1f, 0.79f, 0.32f) : new Color(0.42f, 0.9f, 1f);
         caption.text = !parried ? "格挡" : count > 1 ? $"连续弹反 ×{count}" : "精准弹反";
@@ -52,7 +52,8 @@ public sealed class GuardFeedback : Graphic
 
     private void LateUpdate()
     {
-        progress = (Time.time - startedAt) / (parried ? 0.68f : 0.46f);
+        progress = elapsed / (parried ? 0.68f : 0.46f);
+        elapsed += TimeMgr.Instance.PlayerDeltaTime;
         Camera camera = Camera.main;
         if (progress >= 1f || !camera)
         {

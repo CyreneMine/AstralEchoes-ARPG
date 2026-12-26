@@ -88,7 +88,7 @@ public class GameFlowMgr : BaseManager<GameFlowMgr>
         pauseCount++;
         if (pauseCount == 1)
         {
-            Time.timeScale = 0;
+            TimeMgr.Instance.SetPaused(true);
             PlayerMgr.Instance.CloseInput();
             PlayerMgr.Instance.ShowCursor(true);
         }
@@ -101,7 +101,7 @@ public class GameFlowMgr : BaseManager<GameFlowMgr>
         pauseCount--;
         if (pauseCount == 0)
         {
-            Time.timeScale = 1;
+            TimeMgr.Instance.SetPaused(false);
             PlayerMgr.Instance.OpenInput();
             if (stateMachine.CurrentState == GameFlowPlayingState)
                 PlayerMgr.Instance.ShowCursor(false);
@@ -112,6 +112,6 @@ public class GameFlowMgr : BaseManager<GameFlowMgr>
     public void ResetPause()
     {
         pauseCount = 0;
-        Time.timeScale = 1;
+        TimeMgr.Instance.Reset();
     }
 }

@@ -5,7 +5,7 @@ public sealed class PlayerBlockState : PlayerState
     private static readonly int BlockPose = Animator.StringToHash("BlockTime");
     private static readonly int Block = Animator.StringToHash("Base Layer.Block");
     private static readonly int Locomotion = Animator.StringToHash("Base Layer.Blend Tree");
-    private float enteredAt; // 本次举剑时间
+    private float poseElapsed; // 举剑动作用玩家时间，弹反窗口和冷却仍用世界时间
     private float nextBlockTime; // 松开右键不会重置冷却
     private float parryEndTime; // 每次成功后更新
     private int parryCount; // 仅在重新进入格挡时清零
@@ -17,7 +17,8 @@ public sealed class PlayerBlockState : PlayerState
 
     public override void Enter()
     {
-        enteredAt = Time.time;
+        poseElapsed = 0f;
+        float enteredAt = Time.time;
         nextBlockTime = enteredAt + owner.BlockCooldown;
         parryEndTime = enteredAt + owner.ParryWindow;
         parryCount = 0;
@@ -40,7 +41,8 @@ public sealed class PlayerBlockState : PlayerState
 
         owner.FaceMoveDirection();
         // S_Evade 共 44 帧，先举剑，再停在第 15 帧。仅控制当前动作的采样时间。
-        owner.Animator.SetFloat(BlockPose, Mathf.Min((Time.time - enteredAt) * 30f, 15f) / 44f);
+        poseElapsed += TimeMgr.Instance.PlayerDeltaTime;
+        owner.Animator.SetFloat(BlockPose, Mathf.Min(poseElapsed * 30f, 15f) / 44f);
     }
 
     public override HitResult? ResolveHit(HitInfo hitInfo)

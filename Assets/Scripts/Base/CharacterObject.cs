@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CharacterObject : MonoBehaviour
+public class CharacterObject : MonoBehaviour, IHitReceiver
 {
     [SerializeField]private CharacterConfig.CharacterData config;
     public CharacterConfig.CharacterData Config => config;

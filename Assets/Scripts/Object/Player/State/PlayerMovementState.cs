@@ -39,7 +39,7 @@ public class PlayerMovementState : PlayerState
     {
         float changeSpeed = owner.HasInputMove ? owner.Acceleration : owner.Deceleration;
         float targetSpeed = owner.GetTargetSpeed();
-        owner.currentSpeed = Mathf.MoveTowards(owner.currentSpeed, targetSpeed, changeSpeed * Time.deltaTime);
+        owner.currentSpeed = Mathf.MoveTowards(owner.currentSpeed, targetSpeed, changeSpeed * TimeMgr.Instance.PlayerDeltaTime);
         Vector3 horizontalVelocity = owner.transform.forward * owner.currentSpeed;
         owner.SetHorizontalVelocity(horizontalVelocity);
     }
