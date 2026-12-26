@@ -92,6 +92,7 @@
 | [74](records/74-combat-hit-data.md) | 12-15 | 命中结算、格挡和连续弹反 | Windows 防御回归 26/26，受击恢复两轮均为 19/19，文字与火花待作者重写 |
 | [75](records/75-json-migration.md) | 12-17 | JsonMgr 迁移与旧数据兼容性 | 无 LitJson 编译通过，兼容性 36/36，Windows 重启读档通过 |
 | [76](records/76-weekly-report-workflow.md) | 12-18 | 周报视频默认风格与入口 | 《交锋》为默认，《花信》备用，制作规范按需读取 |
+| [77](records/77-perfect-dodge.md) | 12-26 | 极限闪避与全局时缓 | 残影命中、玩家时间与暂停恢复，B 版隔离测试 31/31 |
 
 ## 本机 Git 配置
 

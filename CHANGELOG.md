@@ -2,6 +2,10 @@
 
 按日期倒序记录每次交付的内容、对应提交和验证范围，每条一两句话，细节放在链接的开发记录里。"待回归"表示还没有在 Play Mode 里重新验证。
 
+## 2026-12-26
+
+- 278e06a 加入极限闪避、全局时缓与 B 版粉白反馈。隔离 Windows 开发版 31/31，构建限制见[记录 77](Docs/Development/records/77-perfect-dodge.md)。
+
 ## 2026-12-18
 
 - 9711887 将《交锋》设为周报视频默认风格，独立维护录制、剪辑与验收规范。[记录 76](Docs/Development/records/76-weekly-report-workflow.md)
